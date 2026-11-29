@@ -473,15 +473,16 @@ Règles : une étape de la section 11 à la fois, arrêt pour validation de Clo�
 Inchangées : `/coach` (agenda), `/emilien` (« séances à lire »), `/coach/clientes/[id]/espace` (« Voir comme elle »), mode en séance, création de cliente.
 
 ### Section 11 : ordre de travail
-- [ ] 1. Modèle de données et migration, sans toucher aux écrans
+- [x] 1. Modèle de données et migration, sans toucher aux écrans (terminée le 29 novembre)
   - [x] supabase/migrations/0011_par_seance.sql écrite : `pratiques_series.prevenue_at`, table `seances_equipe` (copie des mots et station proposés et de la station validée), `notes_emilien.seance_id`, chemin (étapes) lisible par l'équipe seule
   - [x] Testée sur une base temporaire (0001 à 0011, 20 vérifications) : avant 0011 la cliente lisait bien les mots et la station proposés ; après, elle ne lit, n'écrit, ne modifie ni n'efface rien dans `seances_equipe`, ne lit plus le chemin, ni retours, ni préparations, ni série non envoyée, ne peut pas poser « prévenue » ; Cloé et Émilien lisent et écrivent ; copie identique, anciennes colonnes intactes
   - [x] Code branché sur `seances_equipe` (src/lib/db/equipe.ts) : transcription, « proposer depuis le transcript », valider les mots, chemin, dater et nommer, fiche, page séance, Avant la séance, bilan, dossier. Tant que 0011 n'est pas appliquée, lecture et écriture restent dans les anciennes colonnes (repli vérifié : erreur PGRST205 reconnue). Aucun écran modifié
   - [x] scripts/rattacher-seances.ts écrit, lecture à blanc faite le 29 novembre : 10 rattachements proposés, 11 points à trancher (montrés à Cloé)
-  - [ ] Validation de Cloé : SQL de 0011 et arbitrages
-  - [ ] 0011 appliquée par Cloé (SQL Editor), vérifiée en base, copie contrôlée par le script
-  - [ ] Rattachements écrits (`--appliquer`), relus en base
-  - [ ] Migration 0012 plus tard, avec accord : vider les anciennes colonnes, index « une série par séance »
+  - [x] Validation de Cloé : SQL de 0011 et arbitrages (« Oui, tout valider », 29 novembre)
+  - [x] 0011 appliquée par Cloé, vérifiée en base : `prevenue_at` et `notes_emilien.seance_id` présents, `seances_equipe` à 22 lignes identiques aux anciennes colonnes, rien de lisible sans connexion dans `seances_equipe` ni dans `etapes`. Les droits côté cliente sont prouvés par le test sur base temporaire (pas de session cliente ouverte en production)
+  - [x] Rattachements écrits et relus (plus rien à rattacher) : Vanessa, pratiques pour les séances 3, 4, 6, 7 sous les séances 2, 3, 5, 6, juillet et août sous la 4, ressource Samah Karaki sous la 4 ; Flora, pratiques pour la séance 2 sous la 1 ; Déborah, pratiques pour la séance 9 sous la 8, ressource « Rester soi même selon Paul Ricœur » sous la 11
+  - Décisions de Cloé (29 novembre) : juillet et août de Vanessa restent tous deux sous la séance 4, la règle « une seule série par séance » vaut à partir de l'ouverture (8 novembre) ; les 9 ressources reprises de Notion non citées restent sans séance, visibles seulement dans « Toutes mes ressources » ; les notes libres de début de parcours (datées du 7 novembre par la migration) se rangent « avant la séance 1 » (règle à poser dans la fonction d'état, étape 2) ; « Pratiques d'essai » du compte de test reste sans séance
+  - [ ] Migration 0012 plus tard, avec accord de Cloé : vider les anciennes colonnes de `seances` (copie vérifiée), index « une série par séance » limité aux séries créées depuis l'ouverture
   - Captures : aucune pour cette étape, aucun écran ne change
   - Build et lint passent
 - [ ] 2. Fonction d'état partagée et ses tests (10 et 13 jours, repli à 12 jours, avant la séance 1, date non fixée)
