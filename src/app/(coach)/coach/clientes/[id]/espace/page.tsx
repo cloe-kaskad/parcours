@@ -23,7 +23,7 @@ import { BANQUE_COUVERTURES, urlCouverture } from "@/lib/couvertures";
 import { avantOuverture, jourEtMois, jourEtMoisCourt, prochaineSeance } from "@/lib/dates";
 import { cartesRessources, entreesCarnet, lettreEnCours, meteoDuJour, monParcours } from "@/lib/db/cliente";
 import { complementFiche } from "@/lib/db/coach";
-import { origineEntree } from "@/lib/ressources";
+import { origineEntree, mediaRessource } from "@/lib/ressources";
 import { titrePropre } from "@/lib/textes";
 
 export const metadata = { title: "Voir comme elle" };
@@ -208,7 +208,7 @@ export default async function VoirCommeElle({ params }: PageProps<"/coach/client
           {cartes.length ? (
             <div className="defile md:px-10!">
               {cartes.map(({ a, r, lien, statut }) => (
-                <CarteRessource key={a.id} lectureSeule affectationId={a.id} type={r.type} titre={r.titre} auteur={r.auteur} mot={a.pourquoi} image={r.image_url} lien={lien} statut={statut} pied={!estCoach ? null : <span className="pt-2"><Confirmer action={retirerPartage} libelle="retirer" question="Tu confirmes ?" valeurs={{ id: a.id }} /></span>} />
+                <CarteRessource key={a.id} lectureSeule affectationId={a.id} type={r.type} titre={r.titre} auteur={r.auteur} mot={a.pourquoi} image={r.image_url} lien={lien} media={mediaRessource(r, lien)} statut={statut} pied={!estCoach ? null : <span className="pt-2"><Confirmer action={retirerPartage} libelle="retirer" question="Tu confirmes ?" valeurs={{ id: a.id }} /></span>} />
               ))}
             </div>
           ) : null}

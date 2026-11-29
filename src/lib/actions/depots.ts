@@ -9,6 +9,8 @@ const GENRES = {
   pdf: { bucket: "transcripts", extensions: ["pdf"] },
   couverture: { bucket: "couvertures", extensions: ["jpg", "jpeg", "png", "webp"] },
   note: { bucket: "notes", extensions: ["pdf"] },
+  // Un fichier de la bibliothèque : un audio, une vidéo ou un PDF.
+  ressource: { bucket: "ressources", extensions: ["mp3", "m4a", "wav", "aac", "ogg", "webm", "mp4", "pdf"] },
 } as const;
 
 export type GenreDepot = keyof typeof GENRES;

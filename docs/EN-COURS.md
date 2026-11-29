@@ -405,3 +405,9 @@ Plan et inventaire d'abord ; Cloé a ensuite dit « va le plus loin possible, je
 - [x] Vérifié : conversion d'un vrai .docx (titre, gras, image reprise à sa place), fichier qui n'est pas un Word refusé, lien qui n'est pas un Google Doc, Google Doc non partagé (message qui dit quoi faire). Build et lint.
 - [x] Migration 0010 appliquée par Cloé le 26 novembre, vérifiée : l'espace « retours » accepte Word et images ; essai complet (document converti, image rangée dans Supabase, puis effacée).
 - [ ] Non essayé : l'écran avec le compte d'Émilien (pas de session sur son compte sans son accord) ; un vrai Google Doc partagé par lien.
+
+## Bibliothèque : déposer un fichier (29 novembre 2026, fait depuis la conversation claude.ai)
+- [x] Sous « Coller un lien », « Ou déposer un fichier (audio, vidéo, PDF) » : dépôt direct vers le bucket `ressources` (genre `ressource` dans `creerDepot`), 50 Mo au plus, titre saisi ou nom du fichier. Aucune migration : `ressources.fichier_path` et le bucket existaient.
+- [x] Type déduit de l'extension (PDF : Lecture ; le reste : Podcast), corrigeable avec « Modifier ». Type « Vidéo » : lecteur vidéo dans la carte ; sinon lecteur audio (un .mp4 de NotebookLM peut ne contenir que du son).
+- [x] Lecteur sur place dans la carte, côté Cloé (bibliothèque) et côté cliente (« pour toi », médiathèque, « Voir comme elle »). Un PDF reste un lien.
+- [ ] Non essayé pour de vrai (pas d'accès à la base depuis cette session) : build et lint passent ; à vérifier par Cloé avec son fichier, puis côté cliente après partage. Le lien signé du lecteur dure une heure : recharger la page au-delà.

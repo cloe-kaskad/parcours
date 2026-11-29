@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { libelleType } from "@/lib/ressources";
+import { libelleType, type Media } from "@/lib/ressources";
 import type { RessourceSuivi, RessourceType } from "@/lib/supabase/types";
 import { titrePropre } from "@/lib/textes";
 import { Papier } from "./Papier";
@@ -13,6 +13,7 @@ export function CarteRessource({
   mot,
   image,
   lien,
+  media = null,
   statut,
   pleine = false,
   lectureSeule = false,
@@ -25,6 +26,8 @@ export function CarteRessource({
   mot: string;
   image: string | null;
   lien: string | null;
+  // Un fichier déposé qui s'écoute ou se regarde dans la carte.
+  media?: Media | null;
   statut: RessourceSuivi["statut"];
   pleine?: boolean;
   lectureSeule?: boolean;
@@ -37,7 +40,7 @@ export function CarteRessource({
       <div className="flex flex-1 flex-col gap-2 p-4">
         <p className="font-titre text-[14px] font-semibold uppercase tracking-[0.08em] text-rouge">{libelleType(type)}</p>
         <h3 className={`t-carte [overflow-wrap:anywhere] ${pleine ? "text-[20px]!" : ""}`}>
-          {lien ? (
+          {lien && !media ? (
             <a href={lien} target="_blank" rel="noreferrer">
               {nom}
             </a>
@@ -46,6 +49,13 @@ export function CarteRessource({
           )}
         </h3>
         {auteur ? <p className="text-[14px] text-encre/70">{auteur}</p> : null}
+        {media ? (
+          media.video ? (
+            <video controls preload="metadata" playsInline src={media.src} className="mt-1 w-full rounded-[2px] bg-encre" />
+          ) : (
+            <audio controls preload="none" src={media.src} className="mt-1 w-full" />
+          )
+        ) : null}
         {mot ? <p className="pt-1 font-italique text-[14px] italic leading-[1.5] text-violet">{mot}</p> : null}
         <div className="mt-auto flex flex-col">
           <SuiviRessource affectationId={affectationId} statut={statut} lectureSeule={lectureSeule} />

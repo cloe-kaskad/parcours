@@ -17,7 +17,7 @@ import { avantOuverture, jourEtMois, jourEtMoisCourt, prochaineSeance } from "@/
 import { urlCouverture } from "@/lib/couvertures";
 import { cartesRessources, entreesCarnet, lettreEnCours, mesNotesEmilien, mesSeances, meteoDuJour, monParcours } from "@/lib/db/cliente";
 import type { Seance } from "@/lib/supabase/types";
-import { origineEntree } from "@/lib/ressources";
+import { origineEntree, mediaRessource } from "@/lib/ressources";
 import { titreCliente, titrePropre } from "@/lib/textes";
 
 export const metadata = { title: "Ton espace" };
@@ -123,7 +123,7 @@ export default async function MonEspace() {
             <h2 className="t-zone px-[22px] text-creme md:px-0">pour toi</h2>
             <div className="defile">
               {cartes.map(({ a, r, lien, statut }) => (
-                <CarteRessource key={a.id} affectationId={a.id} type={r.type} titre={r.titre} auteur={r.auteur} mot={a.pourquoi} image={r.image_url} lien={lien} statut={statut} />
+                <CarteRessource key={a.id} affectationId={a.id} type={r.type} titre={r.titre} auteur={r.auteur} mot={a.pourquoi} image={r.image_url} lien={lien} media={mediaRessource(r, lien)} statut={statut} />
               ))}
             </div>
             <Link href="/espace/ressources" className="t-action self-start px-[22px] py-1 text-[16px] text-rose md:px-0">

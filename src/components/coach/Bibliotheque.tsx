@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { creerRessource, modifierRessource, partagerRessource } from "@/lib/actions/ressources";
+import { creerRessource, modifierRessource, partagerRessource, ressourceDeposee } from "@/lib/actions/ressources";
+import { ACCEPT_RESSOURCE } from "@/lib/depot";
 import { libelleType, ORDRE_FILTRES } from "@/lib/ressources";
 import type { Ressource, RessourceType } from "@/lib/supabase/types";
-import { Depliant, FormAction } from "./interactifs";
+import { Depliant, DepotFichier, FormAction } from "./interactifs";
 
 type Infos = { url: string; type: RessourceType; titre: string; auteur: string; description: string; image: string | null };
 type Choix = { parcoursId: string; prenom: string };
@@ -87,6 +88,28 @@ export function ColleUnLien() {
           </label>
         </FormAction>
       ) : null}
+    </div>
+  );
+}
+
+// Un fichier à soi (un audio, une vidéo, un PDF) plutôt qu'un lien.
+export function DeposeUnFichier() {
+  // Le dossier de rangement dans le stockage, tiré une fois par ouverture de la page.
+  const [dossier] = useState(() => crypto.randomUUID());
+  return (
+    <div className="outils-nus flex flex-wrap pt-1">
+      <Depliant libelle="Ou déposer un fichier (audio, vidéo, PDF)">
+        <DepotFichier
+          avecTitre
+          etiquetteTitre="titre (sinon, le nom du fichier)"
+          genre="ressource"
+          cible={dossier}
+          accept={ACCEPT_RESSOURCE}
+          titre="Choisir le fichier"
+          aide="glisser ici, ou choisir un fichier : 50 Mo au plus"
+          apres={ressourceDeposee}
+        />
+      </Depliant>
     </div>
   );
 }

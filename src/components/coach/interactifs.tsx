@@ -110,14 +110,16 @@ export function DepotFichier({
   aide,
   apres,
   avecTitre = false,
+  etiquetteTitre = "titre de la note",
 }: {
   genre: GenreDepot;
   cible: string;
   accept: string;
   titre: string;
   aide: string;
-  apres: (chemin: string, duree: number | null, libelle: string) => Promise<Resultat>;
+  apres: (chemin: string, duree: number | null, libelle: string, nomFichier: string) => Promise<Resultat>;
   avecTitre?: boolean;
+  etiquetteTitre?: string;
 }) {
   const [message, setMessage] = useState("");
   const [enCours, setEnCours] = useState(false);
@@ -166,7 +168,7 @@ export function DepotFichier({
         return setMessage(tropLourd ? `Ce fichier est trop lourd pour le stockage (${Math.round(f.size / 1_000_000)} Mo). Il faut relever la limite dans Supabase.` : "L’envoi s’est interrompu. Redépose le même fichier : il reprendra là où il s’est arrêté.");
       }
       ecrireLocal(cle, null);
-      const r = await apres(depot.chemin, duree, libelle);
+      const r = await apres(depot.chemin, duree, libelle, choisi.name);
       setMessage(r.message ?? "");
       router.refresh();
     } finally {
@@ -178,7 +180,7 @@ export function DepotFichier({
     <div className="flex w-full flex-col gap-2">
       {avecTitre ? (
         <label className="etiquette">
-          titre de la note
+          {etiquetteTitre}
           <input className="champ" value={libelle} onChange={(e) => setLibelle(e.target.value)} />
         </label>
       ) : null}

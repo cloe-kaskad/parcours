@@ -4,7 +4,7 @@ import { EnteteSousPage } from "@/components/espace/EnteteSousPage";
 import { FiltresRessources } from "@/components/espace/FiltresRessources";
 import { exigerCliente } from "@/lib/auth";
 import { cartesRessources, monParcours } from "@/lib/db/cliente";
-import { libelleType, ORDRE_FILTRES } from "@/lib/ressources";
+import { libelleType, ORDRE_FILTRES, mediaRessource } from "@/lib/ressources";
 
 export const metadata = { title: "Pour toi" };
 
@@ -30,7 +30,7 @@ export default async function Ressources() {
           cartes={cartes.map(({ a, r, lien, statut }) => ({
             id: a.id,
             filtre: libelleType(r.type),
-            contenu: <CarteRessource pleine affectationId={a.id} type={r.type} titre={r.titre} auteur={r.auteur} mot={a.pourquoi} image={r.image_url} lien={lien} statut={statut} />,
+            contenu: <CarteRessource pleine affectationId={a.id} type={r.type} titre={r.titre} auteur={r.auteur} mot={a.pourquoi} image={r.image_url} lien={lien} media={mediaRessource(r, lien)} statut={statut} />,
           }))}
         />
       ) : (

@@ -69,3 +69,26 @@ export async function retirerPartage(fd: FormData) {
   await supabase.from("ressources_affectations").delete().eq("id", texte(fd, "id"));
   rafraichir();
 }
+
+const CHEMIN_RESSOURCE = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(mp3|m4a|wav|aac|ogg|webm|mp4|pdf)$/i;
+
+// Un fichier déposé dans la bibliothèque (audio, vidéo, PDF) devient une ressource.
+// Le type est déduit de l'extension, Cloé le corrige avec « Modifier » si besoin.
+export async function ressourceDeposee(chemin: string, _duree: number | null, libelle: string, nomFichier: string): Promise<Resultat> {
+  await exigerCoach();
+  if (!CHEMIN_RESSOURCE.test(chemin)) return ECHEC;
+  const extension = chemin.split(".").pop()!.toLowerCase();
+  const titre = libelle.trim() || nomFichier.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Sans titre";
+  const supabase = await createClient();
+  const { error } = await supabase.from("ressources").insert({
+    type: extension === "pdf" ? "lecture" : "podcast",
+    titre,
+    auteur: "",
+    url: null,
+    fichier_path: chemin,
+    description: "",
+  });
+  if (error) return ECHEC;
+  rafraichir();
+  return { ok: true, message: "Déposé dans la bibliothèque. Complète l’auteur et la description avec « Modifier »." };
+}
