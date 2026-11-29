@@ -86,7 +86,7 @@ function etapeEnCours(
   const p = c.prenom;
   const ouverte = courante?.suite && !courante.suite.toutFait ? courante.suite.ouverte : null;
   if (!courante || !ouverte) {
-    return estCoach && prochaine ? { libelle: `Préparer la séance ${prochaine.numero}`, phrase: `Préparer la séance ${prochaine.numero} de ${p}`, href: `/coach/clientes/${c.id}/seances/${prochaine.id}/avant`, retard: false } : null;
+    return estCoach && prochaine ? { libelle: `Préparer la séance ${prochaine.numero}`, phrase: `Préparer la séance ${prochaine.numero} de ${p}`, href: `/coach/clientes/${c.id}/seances/${prochaine.id}/preparer`, retard: false } : null;
   }
   const n = courante.seance.numero;
   const seance = estCoach ? `/coach/clientes/${c.id}/seances/${courante.seance.id}` : `/emilien/seances/${courante.seance.id}`;
@@ -102,8 +102,8 @@ function etapeEnCours(
       return { libelle: "on attend Émilien", phrase: `Séance ${n} de ${p} : on attend Émilien`, href: seance, retard };
     case "pratiques":
       return brouillon
-        ? { libelle: "Reprendre le brouillon", phrase: `Reprendre le brouillon de ${p} pour la séance ${n + 1}`, href: `/coach/clientes/${c.id}/lettre/${brouillon.id}`, retard }
-        : { libelle: "Écrire les pratiques", phrase: `Écrire les pratiques de ${p} pour la séance ${n + 1}`, href: seance, retard };
+        ? { libelle: "Reprendre le brouillon", phrase: `Reprendre le brouillon de ${p} pour la séance ${n + 1}`, href: `${seance}/pratiques`, retard }
+        : { libelle: "Écrire les pratiques", phrase: `Écrire les pratiques de ${p} pour la séance ${n + 1}`, href: `${seance}/pratiques`, retard };
     case "prevenir":
       return { libelle: `Prévenir ${p}`, phrase: `Prévenir ${p} : ses pratiques pour la séance ${n + 1}`, href: seance, retard };
   }
@@ -219,7 +219,8 @@ export async function chargerAvant(seanceId: string, peutVoirPreparation: boolea
     supabase.from("journal").select("*").eq("cliente_id", clienteId).order("date", { ascending: false }).order("created_at", { ascending: false }).returns<JournalEntree[]>(),
     supabase.from("meteo").select("*").eq("cliente_id", clienteId).order("date", { ascending: false }).limit(6).returns<Meteo[]>(),
     supabase.from("meteo_etats").select("code, libelle").returns<{ code: string; libelle: string }[]>(),
-    supabase.from("pratiques_series").select("*, pratiques(*)").eq("parcours_id", seance.parcours_id).not("publiee_at", "is", null).order("publiee_at", { ascending: false }).limit(1).returns<(PratiquesSerie & { pratiques: Pratique[] })[]>(),
+    // Les pratiques envoyées après la séance précédente (celles qui préparaient cette séance), jamais d'autres.
+    supabase.from("pratiques_series").select("*, pratiques(*)").eq("parcours_id", seance.parcours_id).eq("seance_id", precedente?.id ?? "00000000-0000-0000-0000-000000000000").not("publiee_at", "is", null).order("publiee_at", { ascending: false }).limit(1).returns<(PratiquesSerie & { pratiques: Pratique[] })[]>(),
     precedente ? supabase.from("retours").select("*").eq("seance_id", precedente.id).not("envoye_at", "is", null).order("created_at", { ascending: false }).returns<Retour[]>() : Promise.resolve({ data: [] as Retour[] }),
     supabase.from("ressources_affectations").select("*, ressources(*)").eq("parcours_id", seance.parcours_id).returns<(RessourceAffectation & { ressources: Ressource | null })[]>(),
     supabase.from("ressources_suivi").select("*").eq("cliente_id", clienteId).returns<RessourceSuivi[]>(),
@@ -451,7 +452,7 @@ export async function corpusRecherche(estCoach: boolean, clienteId?: string) {
   const [{ data: seances }, { data: carnet }, { data: lettres }] = await Promise.all([
     supabase.from("seances").select("*").in("parcours_id", pids).returns<Seance[]>(),
     supabase.from("journal").select("id, cliente_id, date, contenu").in("cliente_id", ids).returns<Pick<JournalEntree, "id" | "cliente_id" | "date" | "contenu">[]>(),
-    supabase.from("pratiques_series").select("id, parcours_id, titre, contenu, intro, publiee_at").in("parcours_id", pids).not("publiee_at", "is", null).returns<Pick<PratiquesSerie, "id" | "parcours_id" | "titre" | "contenu" | "intro" | "publiee_at">[]>(),
+    supabase.from("pratiques_series").select("id, parcours_id, seance_id, titre, contenu, intro, publiee_at").in("parcours_id", pids).not("publiee_at", "is", null).returns<Pick<PratiquesSerie, "id" | "parcours_id" | "seance_id" | "titre" | "contenu" | "intro" | "publiee_at">[]>(),
   ]);
   const sids = (seances ?? []).map((s) => s.id);
   const { data: retours } = sids.length ? await supabase.from("retours").select("seance_id, contenu, contenu_lisible, envoye_at").in("seance_id", sids).not("envoye_at", "is", null).returns<Pick<Retour, "seance_id" | "contenu" | "contenu_lisible" | "envoye_at">[]>() : { data: [] };
@@ -474,7 +475,7 @@ export async function corpusRecherche(estCoach: boolean, clienteId?: string) {
   }
   for (const l of lettres ?? []) {
     const q = qui(l.parcours_id);
-    docs.push({ ...q, source: "Pratiques", titre: l.titre, lien: estCoach ? `/coach/clientes/${q.clienteId}/lettre/${l.id}` : `/coach/clientes/${q.clienteId}/espace`, texte: l.contenu || l.intro, date: l.publiee_at });
+    docs.push({ ...q, source: "Pratiques", titre: l.titre, lien: estCoach ? (l.seance_id ? `/coach/clientes/${q.clienteId}/seances/${l.seance_id}/pratiques` : `/coach/clientes/${q.clienteId}/pratiques/${l.id}`) : `/coach/clientes/${q.clienteId}/espace`, texte: l.contenu || l.intro, date: l.publiee_at });
   }
   return docs;
 }
@@ -534,4 +535,23 @@ export async function resumesDuParcours(parcoursId: string) {
   const { data, error } = await supabase.from("seances_resumes").select("*, seances!inner(parcours_id)").eq("seances.parcours_id", parcoursId).returns<SeanceResume[]>();
   if (!error) for (const r of data ?? []) m.set(r.seance_id, r);
   return m;
+}
+
+// ---------------------------------------------------------------------------
+// Les pratiques vivent sous la séance qui les produit (refonte, étape 6) :
+// /coach/clientes/[id]/seances/[seanceId]/pratiques. Une seule série par séance :
+// celle envoyée, sinon le brouillon le plus récent.
+// ---------------------------------------------------------------------------
+export async function serieDeSeance(seanceId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("pratiques_series").select("id, publiee_at, updated_at").eq("seance_id", seanceId).returns<{ id: string; publiee_at: string | null; updated_at: string }[]>();
+  const series = data ?? [];
+  return (series.find((s) => s.publiee_at) ?? series.sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0] ?? null)?.id ?? null;
+}
+
+// L'adresse d'une série dans l'espace équipe ; sans séance (envois repris de Notion non rattachés) : la fiche, onglet Avant.
+export async function adresseSerie(clienteId: string, serieId: string, apercu = false) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("pratiques_series").select("seance_id").eq("id", serieId).maybeSingle<{ seance_id: string | null }>();
+  return data?.seance_id ? `/coach/clientes/${clienteId}/seances/${data.seance_id}/pratiques${apercu ? "/apercu" : ""}` : `/coach/clientes/${clienteId}?onglet=avant`;
 }

@@ -126,7 +126,7 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
   const p = profil.prenom;
   const parNumero = [...seances].reverse();
   const lienSeance = (s: Seance) => (estCoach ? `/coach/clientes/${id}/seances/${s.id}` : `/emilien/seances/${s.id}`);
-  const lienPreparer = (s: { id: string }) => `/coach/clientes/${id}/seances/${s.id}/avant`;
+  const lienPreparer = (s: { id: string }) => `/coach/clientes/${id}/seances/${s.id}/preparer`;
 
   // L'état de l'intervalle en cours : le même calcul que celui de la cliente.
   const etat = etatCliente(parNumero, seriesIds ?? [], maintenant);
@@ -214,7 +214,7 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
           audio: `${lienSeance(derniere)}`,
           mots: `${lienSeance(derniere)}`,
           prevenir: `${lienSeance(derniere)}`,
-          ...(od.brouillon && !envoyee ? { pratiques: `/coach/clientes/${id}/lettre/${od.brouillon.id}` } : !envoyee ? { pratiques: lienSeance(derniere) } : {}),
+          ...(!envoyee ? { pratiques: `${lienSeance(derniere)}/pratiques` } : {}),
         }
       : {};
     const proprietes = { suite, numero: derniere.numero, prenom: p, aujourdhui, liens, lectureSeule: !estCoach, serieId: envoyee?.id ?? null, mots: { valides: derniere.mots_cles, proposes: derniere.mots_proposes } };
@@ -239,7 +239,7 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
               {envoyee ? (
                 <div className={`flex min-h-[52px] items-center gap-3 border-b ${ligneFine}`}>
                   <span className="flex-1 pl-[34px] font-titre text-[17px] font-semibold leading-[1.15] text-encre">Pratiques envoyées{envoyee.publiee_at && !avantOuverture(envoyee.publiee_at) ? ` le ${jourEtMoisCourt(envoyee.publiee_at)}` : ""}</span>
-                  <Link href={estCoach ? `/coach/clientes/${id}/lettre/${envoyee.id}` : lienSeance(derniere)} className="inline-flex min-h-[44px] items-center text-[14px] text-violet underline underline-offset-[3px]">
+                  <Link href={estCoach ? `${lienSeance(derniere)}/pratiques` : lienSeance(derniere)} className="inline-flex min-h-[44px] items-center text-[14px] text-violet underline underline-offset-[3px]">
                     Voir
                   </Link>
                 </div>

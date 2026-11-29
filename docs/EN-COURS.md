@@ -466,7 +466,7 @@ Règles : une étape de la section 11 à la fois, arrêt pour validation de Clo�
 | `/coach/clientes/[id]/lettre/[lettreId]` | `/coach/clientes/[id]/seances/[seanceId]/pratiques` (étape 4) |
 | `/coach/clientes/[id]/pratiques/[lettreId]` (aperçu) | `/coach/clientes/[id]/seances/[seanceId]/pratiques/apercu` |
 | `/coach/clientes/[id]/seances/[seanceId]/avant` | `/coach/clientes/[id]/seances/[seanceId]/preparer` (« Préparer la séance N ») |
-| `/coach/clientes/[id]/dater` (saisie en série) | `/coach/clientes/[id]?onglet=avant` |
+| `/coach/clientes/[id]/dater` (saisie en série) | `/coach/clientes/[id]?onglet=avant` (fait, étape 6) |
 | Fil en quatre temps de la page séance, bandeau « pratiques » à quatre états de la fiche | remplacés par la suite en cinq étapes |
 | `/coach/clientes/[id]` | même adresse, trois onglets (`?onglet=maintenant` par défaut, `avant`, `elle`) |
 
@@ -535,7 +535,16 @@ Inchangées : `/coach` (agenda), `/emilien` (« séances à lire »), `/coach/cl
   - Pas vu dans le navigateur : l'écran d'Émilien (ouvrir une session à son nom a été refusé par les garde-fous) ; il est vérifié par les types et le build, à regarder par Émilien ou Cloé
   - Captures : 5-etape5-375.png (compte de test) va dans le dépôt ; 5-agenda-375, 5-selecteur-375 et 5-preparer-1280 montrent de vraies clientes et restent sur le Mac
   - Build, lint, types et 28 tests passent
-- [ ] 6. Suppressions et redirections (section 7)
+- [x] 6. Suppressions et redirections (section 7, côté équipe seulement), codée le 29 novembre (« Oui, étape 6 »)
+  - [x] Les pratiques vivent sous la séance qui les produit : écrire (étape 4) `/coach/clientes/[id]/seances/[seanceId]/pratiques`, aperçu « comme elle les voit » `…/pratiques/apercu`, « Préparer la séance N » `…/seances/[seanceId]/preparer`. Plus aucune adresse de l'équipe avec « lettre » (seule reste `/espace/lettre/[id]`, une redirection côté cliente pour les vieux liens, que la correction du 30 novembre garde)
+  - [x] Anciennes adresses redirigées, vérifié dans le navigateur : `/lettre/[id]` vers l'écriture sous sa séance, `/pratiques/[id]` vers l'aperçu, `/seances/[id]/avant` vers `/preparer`, `/dater` vers la fiche onglet Avant. Une série sans séance (envois repris de Notion non rattachés) renvoie à la fiche, onglet Avant
+  - [x] Saisie en série (« Dater et nommer ») retirée : page remplacée par la redirection, entrée ⌘K et action retirées. « Proposer depuis le transcript », qui n'existait que là, passe dans l'étape 2 de la page séance. Dater une séance sans date reste possible dans l'agenda (« À dater »)
+  - [x] Bandeau « pratiques » à quatre états de la fiche : déjà remplacé par la suite à l'étape 4
+  - [x] Tous les liens internes suivent (agenda, fiche, page séance, « Voir comme elle », ⌘K, sélecteur, recherche, mode en séance, version séance, création du brouillon). Une séance sans pratiques : « Rien d'écrit pour l'instant » et « Écrire les pratiques »
+  - [x] « Préparer la séance N » ne montre que les pratiques envoyées après la séance précédente, plus « les dernières envoyées » (Vanessa, séance 8 : pas encore envoyées, donc pas de bloc pratiques)
+  - Choix : « Temps 2 » de la section 7 est lu comme le fil en quatre temps de l'ancienne page séance (déjà remplacé par la suite à l'étape 4). Les outils du chantier « Temps 2 » (⌘K, chercher, mode en séance, épingles, fil avec Émilien, résumé) sont gardés : la section 6 les garde
+  - Vérifié : session locale de Cloé, lecture seule, déconnectée ensuite ; aucune erreur de console. Capture 6-ecrire-rien-encore.png : vraie cliente, reste sur le Mac
+  - Build, lint, types et 28 tests passent
 
 ### Section 10 : ne pas construire sans accord
 - [ ] « Le relancer » à côté du retard d'Émilien (dessiné, pas validé)

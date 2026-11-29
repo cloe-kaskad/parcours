@@ -1,5 +1,6 @@
 "use client";
 
+import { ProposerMots } from "./VueEquipe";
 import { useState } from "react";
 import { validerMots } from "@/lib/actions/seances";
 import { FormAction } from "./interactifs";
@@ -14,7 +15,11 @@ export function MotsStation({ id, valides, station, proposes, stationProposee, p
 
   return (
     <div className={`carte-blanche mt-2.5 flex flex-col gap-2.5 rounded-l-none border-l-[3px] px-4 py-3.5 ${estValide ? "border-l-violet" : "border-l-rouge"}`}>
-      <p className={`font-titre text-[14px] font-semibold ${estValide ? "text-violet" : "text-rouge"}`}>{estValide ? `Validé · sur le chemin de ${prenom}` : aPropos ? "Proposé après lecture du transcript" : "Les mots et la station"}</p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <p className={`font-titre text-[14px] font-semibold ${estValide ? "text-violet" : "text-rouge"}`}>{estValide ? `Validé · sur le chemin de ${prenom}` : aPropos ? "Proposé après lecture du transcript" : "Les mots et la station"}</p>
+        {/* Repris de l'ancienne saisie en série (retirée à l'étape 6) : relire le transcript et proposer. */}
+        {estValide ? null : <ProposerMots seanceId={id} dejaPropose={aPropos} />}
+      </div>
       {modif || !aPropos ? (
         <FormAction action={validerMots} bouton="Valider" rouge>
           <input type="hidden" name="id" value={id} />

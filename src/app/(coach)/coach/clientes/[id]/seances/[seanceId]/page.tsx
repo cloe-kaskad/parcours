@@ -145,7 +145,7 @@ export default async function SeanceCoach({ params }: PageProps<"/coach/clientes
         <OuvrirLecture cle="lettre" className="text-violet">
           Lire les pratiques →
         </OuvrirLecture>
-        <Link href={`/coach/clientes/${id}/lettre/${envoyee.id}`} className="inline-flex min-h-[44px] items-center text-[14px] text-violet underline underline-offset-[3px]">
+        <Link href={`/coach/clientes/${id}/seances/${seance.id}/pratiques`} className="inline-flex min-h-[44px] items-center text-[14px] text-violet underline underline-offset-[3px]">
           Ajouter une ressource ou corriger
         </Link>
       </div>
@@ -279,8 +279,8 @@ export default async function SeanceCoach({ params }: PageProps<"/coach/clientes
                   serieId={envoyee?.id ?? null}
                   // Audio et trois mots : le geste est dans la carte ouverte (dépôt, validation), pas de lien en plus.
                   liens={{
-                    ...(brouillon && !envoyee ? { pratiques: `/coach/clientes/${id}/lettre/${brouillon.id}` } : {}),
-                    ...(suivante ? { preparer: `/coach/clientes/${id}/seances/${suivante.id}/avant` } : {}),
+                    ...(!envoyee ? { pratiques: `/coach/clientes/${id}/seances/${seance.id}/pratiques` } : {}),
+                    ...(suivante ? { preparer: `/coach/clientes/${id}/seances/${suivante.id}/preparer` } : {}),
                   }}
                   details={details}
                 />
@@ -297,7 +297,7 @@ export default async function SeanceCoach({ params }: PageProps<"/coach/clientes
             // Une séance à venir, ou annulée : pas de suite, sa préparation.
             <div className="flex flex-col gap-6 pt-6 lg:max-w-[640px]">
               {!annulee ? (
-                <Link href={`/coach/clientes/${id}/seances/${seance.id}/avant`} className="bouton-rouge inline-flex min-h-[48px] items-center self-start">
+                <Link href={`/coach/clientes/${id}/seances/${seance.id}/preparer`} className="bouton-rouge inline-flex min-h-[48px] items-center self-start">
                   Préparer la séance {seance.numero}
                 </Link>
               ) : null}

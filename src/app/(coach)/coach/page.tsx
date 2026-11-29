@@ -45,7 +45,7 @@ function LigneAgenda({ l, sousTitre, marque, suite, aDeposer = false, preparer =
             liens={{
               audio: `${seance(suite)}#audio`,
               mots: seance(suite),
-              pratiques: suite.serie && !suite.serie.publiee_at ? `/coach/clientes/${l.cliente.id}/lettre/${suite.serie.id}` : seance(suite),
+              pratiques: `${seance(suite)}/pratiques`,
               prevenir: seance(suite),
             }}
           />
@@ -56,7 +56,7 @@ function LigneAgenda({ l, sousTitre, marque, suite, aDeposer = false, preparer =
           Déposer l’audio
         </Link>
       ) : preparer && (!suite?.suite || suite.suite.toutFait) ? (
-        <Link href={`${seance(l)}/avant`} className={classe(false)}>
+        <Link href={`${seance(l)}/preparer`} className={classe(false)}>
           Préparer
         </Link>
       ) : null}

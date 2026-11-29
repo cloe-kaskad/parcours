@@ -75,7 +75,7 @@ export default async function VoirCommeElle({ params }: PageProps<"/coach/client
       {/* Les trois accès directs, comme chez elle */}
       <nav aria-label="Accès directs" className="flex flex-wrap gap-2 bg-violet-nuit px-[22px] pb-3.5 pt-1.5 md:gap-2.5 md:px-10 md:pb-0 md:pt-2.5">
         {enCours ? (
-          <Link href={`/coach/clientes/${id}/lettre/${enCours.lettre.id}`} className="inline-flex min-h-[44px] items-center rounded-full px-4 pb-2.5 pt-3 font-titre text-[15px] font-semibold text-creme md:min-h-[46px] md:px-5 md:text-[16px] bg-rouge">
+          <Link href={`/coach/clientes/${id}/seances/${enCours.lettre.seance_id}/pratiques`} className="inline-flex min-h-[44px] items-center rounded-full px-4 pb-2.5 pt-3 font-titre text-[15px] font-semibold text-creme md:min-h-[46px] md:px-5 md:text-[16px] bg-rouge">
             Mes pratiques
           </Link>
         ) : null}
@@ -154,10 +154,10 @@ export default async function VoirCommeElle({ params }: PageProps<"/coach/client
                 titre={titrePratiques}
                 date={envoyeeLe}
                 exercices={enCours.exercices.map((e, i) => ({ id: e.id, titre: titrePropre(e.titre) || `Exercice ${i + 1}`, ecrit: enCours.ecrits.has(e.id), bonus: Boolean(e.bonus) }))}
-                lien={`/coach/clientes/${id}/pratiques/${enCours.lettre.id}`}
+                lien={`/coach/clientes/${id}/seances/${enCours.lettre.seance_id}/pratiques/apercu`}
                 actions={
                   !estCoach ? null : <>
-                    <Link href={`/coach/clientes/${id}/lettre/${enCours.lettre.id}`} className="text-[14px] text-violet underline">
+                    <Link href={`/coach/clientes/${id}/seances/${enCours.lettre.seance_id}/pratiques`} className="text-[14px] text-violet underline">
                       modifier
                     </Link>
                     <Confirmer action={retirerLettre} libelle="retirer" question={`Elle disparaît de l’espace de ${profil.prenom}. Tu confirmes ?`} valeurs={{ id: enCours.lettre.id }} />
@@ -179,7 +179,7 @@ export default async function VoirCommeElle({ params }: PageProps<"/coach/client
             {carnet.length ? (
               <div className="flex flex-col gap-2.5">
                 {carnet.map((e, i) => (
-                  <EntreeCarnet key={e.id} lectureSeule id={e.id} date={e.date} contenu={e.contenu} aAborder={e.pour_prochaine_seance} origine={origineEntree(e) && { ...origineEntree(e)!, href: `/coach/clientes/${id}/lettre/${e.lettre!.id}` }} decalee={i % 2 === 1} coupee />
+                  <EntreeCarnet key={e.id} lectureSeule id={e.id} date={e.date} contenu={e.contenu} aAborder={e.pour_prochaine_seance} origine={origineEntree(e) && { ...origineEntree(e)!, href: `/coach/clientes/${id}/pratiques/${e.lettre!.id}` }} decalee={i % 2 === 1} coupee />
                 ))}
               </div>
             ) : (

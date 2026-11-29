@@ -36,8 +36,7 @@ export function CommandeRapide({ choix, estCoach }: { choix: ChoixCliente[]; est
       // En tête : l'étape en cours de sa suite (Entrée y mène directement).
       if (c.etape) toutes.push({ libelle: c.etape.phrase + (c.etape.retard ? " · en retard" : ""), href: c.etape.href, cle: `${c.prenom} ${c.etape.libelle} etape` });
       toutes.push({ libelle: `${c.prenom} · ouvrir sa fiche`, href: `/coach/clientes/${c.id}`, cle: `${c.prenom} fiche` });
-      if (estCoach && c.prochaine && !c.etape?.libelle.startsWith("Préparer")) toutes.push({ libelle: `Préparer la séance ${c.prochaine.numero} de ${c.prenom}`, href: `/coach/clientes/${c.id}/seances/${c.prochaine.id}/avant`, cle: `${c.prenom} preparer prepa seance` });
-      if (estCoach) toutes.push({ libelle: `${c.prenom} · dater et nommer`, href: `/coach/clientes/${c.id}/dater`, cle: `${c.prenom} dater nommer` });
+      if (estCoach && c.prochaine && !c.etape?.libelle.startsWith("Préparer")) toutes.push({ libelle: `Préparer la séance ${c.prochaine.numero} de ${c.prenom}`, href: `/coach/clientes/${c.id}/seances/${c.prochaine.id}/preparer`, cle: `${c.prenom} preparer prepa seance` });
       toutes.push({ libelle: `${c.prenom} · chercher chez elle`, href: `/coach/chercher?cliente=${c.id}`, cle: `${c.prenom} chercher` });
     }
     toutes.push({ libelle: estCoach ? "Agenda" : "Séances à lire", href: estCoach ? "/coach" : "/emilien", cle: "agenda accueil a lire seances" });

@@ -16,7 +16,7 @@ export default async function PageVersionSeance({ params }: PageProps<"/coach/cl
   const { id, seanceId } = await params;
   const d = await chargerAvant(seanceId, true);
   if (!d || d.cliente.id !== id) notFound();
-  const avant = `/coach/clientes/${id}/seances/${seanceId}/avant`;
+  const avant = `/coach/clientes/${id}/seances/${seanceId}/preparer`;
   const supabase = await createClient();
   const { data } = await supabase.from("seances_preparations").select("version_seance, version_seance_empreinte").eq("seance_id", seanceId).maybeSingle<Pick<SeancePreparation, "version_seance" | "version_seance_empreinte">>();
   const version = data?.version_seance;

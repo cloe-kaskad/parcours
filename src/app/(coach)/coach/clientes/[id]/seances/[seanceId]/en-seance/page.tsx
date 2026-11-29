@@ -25,7 +25,7 @@ export default async function EnSeance({ params }: PageProps<"/coach/clientes/[i
     : requete.data;
   const { aAborder } = partagerCarnet(d);
   const version = ligne?.version_seance?.length ? ligne.version_seance : null;
-  const avant = `/coach/clientes/${id}/seances/${seanceId}/avant`;
+  const avant = `/coach/clientes/${id}/seances/${seanceId}/preparer`;
 
   return (
     <EcranSeance
