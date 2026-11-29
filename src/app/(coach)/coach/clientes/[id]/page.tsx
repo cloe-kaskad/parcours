@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Marque, PageCoach } from "@/components/coach/base";
@@ -8,7 +9,8 @@ import { CarteSeanceSuivante, EnRetard, SuiteEntiere, SuiteLigne } from "@/compo
 import { NoteParcours } from "@/components/coach/VueEquipe";
 import { VoixCliente } from "@/components/coach/VoixCliente";
 import { TraceChemin } from "@/components/espace/TraceChemin";
-import { modifierDateDebut, modifierFiche, modifierIntention, noteEmilienDeposee, relierDrive } from "@/lib/actions/clientes";
+import { choisirCouverture, couvertureDeposee, modifierDateDebut, modifierFiche, modifierIntention, noteEmilienDeposee, relierDrive } from "@/lib/actions/clientes";
+import { BANQUE_COUVERTURES, urlCouverture } from "@/lib/couvertures";
 import { partagerRessource } from "@/lib/actions/ressources";
 import { enregistrerChemin } from "@/lib/actions/seances";
 import { fixerSeanceSuivante } from "@/lib/actions/suite";
@@ -437,27 +439,27 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
             </summary>
             <div className="flex flex-col gap-1 pt-1">
               <p className="m-0 text-[15px] leading-[1.55]">{parcours?.intention.trim() || "Pas encore écrite."}</p>
-              {estCoach && parcours ? (
-                <div className="flex flex-wrap items-center gap-x-4">
-                  <Depliant classeBouton="outil min-h-[44px] text-[14px]" libelle="modifier">
-                    <FormAction action={modifierIntention} bouton="Enregistrer">
-                      <input type="hidden" name="parcours_id" value={parcours.id} />
-                      <textarea name="intention" aria-label="L’intention du parcours" defaultValue={parcours.intention} className="champ-zone min-h-[120px]" />
-                    </FormAction>
-                  </Depliant>
-                  <Depliant classeBouton="outil min-h-[44px] text-[14px]" libelle={parcours.date_debut ? `début : ${moisAnnee(parcours.date_debut)}` : "date de début"}>
-                    <FormAction action={modifierDateDebut} bouton="Enregistrer" className="flex-row items-end">
-                      <input type="hidden" name="parcours_id" value={parcours.id} />
-                      <label className="etiquette min-w-0 flex-1">
-                        début du parcours
-                        <input type="date" name="date_debut" defaultValue={parcours.date_debut ?? ""} className="champ" />
-                      </label>
-                    </FormAction>
-                  </Depliant>
-                </div>
-              ) : null}
             </div>
           </details>
+          {estCoach && parcours ? (
+            <div className="flex flex-wrap items-center gap-x-4">
+              <Depliant classeBouton="outil min-h-[44px] text-[14px]" libelle="Modifier l’intention">
+                <FormAction action={modifierIntention} bouton="Enregistrer">
+                  <input type="hidden" name="parcours_id" value={parcours.id} />
+                  <textarea name="intention" aria-label="L’intention du parcours" defaultValue={parcours.intention} className="champ-zone min-h-[120px]" />
+                </FormAction>
+              </Depliant>
+              <Depliant classeBouton="outil min-h-[44px] text-[14px]" libelle={parcours.date_debut ? `début : ${moisAnnee(parcours.date_debut)}` : "date de début"}>
+                <FormAction action={modifierDateDebut} bouton="Enregistrer" className="flex-row items-end">
+                  <input type="hidden" name="parcours_id" value={parcours.id} />
+                  <label className="etiquette min-w-0 flex-1">
+                    début du parcours
+                    <input type="date" name="date_debut" defaultValue={parcours.date_debut ?? ""} className="champ" />
+                  </label>
+                </FormAction>
+              </Depliant>
+            </div>
+          ) : null}
           <p className="m-0 text-[14px]">
             Météo :{" "}
             {derniereMeteo ? (
@@ -470,15 +472,41 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
           </p>
         </section>
 
+        <section className="flex flex-col gap-2" aria-labelledby="couverture">
+          <h2 id="couverture" className={surtitre}>
+            Couverture
+          </h2>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={urlCouverture(parcours?.couverture_path ?? null)} alt="La couverture de son espace" className="h-[120px] w-full rounded-[6px] object-cover" />
+          {estCoach && parcours ? (
+            <div className="flex flex-wrap items-center">
+              <Depliant classeBouton="outil min-h-[44px] text-[14px]" libelle="Changer la couverture">
+                <FormAction action={choisirCouverture} bouton="Choisir cette image">
+                  <input type="hidden" name="parcours_id" value={parcours.id} />
+                  <div className="grid grid-cols-3 gap-2">
+                    {BANQUE_COUVERTURES.map((c) => (
+                      <label key={c.chemin} className="choix-image">
+                        <input type="radio" name="couverture" value={c.chemin} defaultChecked={c.chemin === parcours.couverture_path} aria-label={c.nom} className="sr-only" />
+                        <Image src={c.chemin} alt="" width={120} height={72} unoptimized className="h-[72px] w-full object-cover" />
+                      </label>
+                    ))}
+                  </div>
+                </FormAction>
+                <DepotFichier genre="couverture" cible={parcours.id} accept="image/jpeg,image/png,image/webp" titre="Déposer une image" aide="une photo à toi, en grand format" apres={couvertureDeposee.bind(null, parcours.id)} />
+              </Depliant>
+            </div>
+          ) : null}
+        </section>
+
         <section className="flex flex-col gap-2" aria-labelledby="stations">
           <h2 id="stations" className={surtitre}>
             Stations
           </h2>
-          <p className="m-0 text-[14px] text-violet">Pour l’équipe seulement : {p} ne voit plus le chemin.</p>
+          <p className="m-0 text-[14px] text-violet">Le chemin qu’elle voit sur la photo de son espace.</p>
           <TraceChemin bande debut={debut} stations={faites.map((s) => ({ id: s.id, nom: s.station_validee ?? s.mots_cles[0] ?? null }))} graine={parcours?.id ?? id} />
           {estCoach && faites.length ? (
             <div className="flex flex-wrap items-center">
-              <Depliant classeBouton="outil min-h-[44px] text-[14px]" libelle="modifier les stations">
+              <Depliant classeBouton="outil min-h-[44px] text-[14px]" libelle="Modifier le chemin">
                 <FormAction action={enregistrerChemin} bouton="Enregistrer">
                   {faites.map((s) => (
                     <label key={s.id} className="etiquette">

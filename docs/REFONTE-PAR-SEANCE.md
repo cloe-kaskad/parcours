@@ -85,7 +85,16 @@ La suite s'affiche en trois tailles à partir du même composant :
 
 Si tu as déjà remplacé le dashboard, restaure-le depuis l'historique git (composants, couverture, bouton, chemin) et vérifie que les photos de couverture et les stations sont toujours en base.
 
-Seules ces choses changent sur le dashboard :
+**MISE EN PAGE v2 du dashboard (30 novembre).** Le contenu reste, la disposition change. Maquettes : A-v2-dashboard-desktop et A-v2-dashboard-mobile. Elles remplacent A-dashboard-* pour la disposition.
+
+- **En-tête compact.** La couverture, le prénom et le chemin tiennent dans un seul bloc d'environ 310px de haut sur ordinateur (264px sur téléphone), au lieu d'un écran entier. Le prénom est en haut à gauche sur la photo, le chemin court sur le bas de la photo, « mars 2026 » et « aujourd'hui » en bas. Les boutons « Écrire » et « Tes séances » sortent de l'en-tête.
+- **Deux colonnes sur ordinateur.** À gauche (large) : une carte qui réunit « Prochaine séance » et « Mes pratiques pour la séance N », puis « pour toi ». À droite : « tes séances » (les quatre dernières, puis « Toutes tes séances »), puis la carte « ton carnet ».
+- **Une colonne sur téléphone**, dans cet ordre : en-tête, carte séance et pratiques, tes séances (les trois dernières), ton carnet, pour toi, pied.
+- **L'humeur entre dans la carte « ton carnet ».** « Comment tu te sens, là ? » et ses sept états ne sont plus un bandeau pleine largeur. Le fonctionnement ne change pas : une humeur par jour, une note facultative, une musique proposée après le choix, visible par l'équipe sur la fiche et dans « Préparer la séance ».
+- **Chaque ligne de « tes séances »** : numéro, date, nom de la station, les trois mots, « Lire ».
+- **Le bandeau d'outils de « Voir comme elle » est supprimé** (« Changer la couverture », « Modifier l'intention », « Modifier le chemin »). « Voir comme elle » montre exactement ce que voit la cliente, sans rien d'autre. Ces trois réglages vont dans l'onglet « Elle » de la fiche.
+
+Ce qui change aussi, sur le fond :
 - **La zone « Mes pratiques pour la séance N » a un état d'attente.** Tant que les pratiques de la prochaine séance ne sont pas envoyées, elle affiche le même titre, puis « Cloé les prépare. Elle te prévient dès qu'elles sont là. » et un lien « Relire ta séance N-1 » si le transcript est prêt. Pas de liste, pas de bouton rouge. Maquettes : A-dashboard-attente-mobile et A-dashboard-attente-desktop.
 - **Cette zone ne montre jamais d'anciennes pratiques.** Dès qu'une séance a eu lieu, les pratiques qui la préparaient quittent le dashboard et se rangent dans la page de la séance qui les a produites.
 - **La carte « Prochaine séance »** affiche « date à fixer avec Cloé » quand la date n'est pas saisie.

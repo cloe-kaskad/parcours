@@ -9,7 +9,9 @@ export function ZoneLettre({
   exercices,
   lien,
   actions,
+  entete,
 }: {
+  entete?: React.ReactNode;
   titre: string;
   date: string | null;
   exercices: { id: string; titre: string; ecrit: boolean; bonus: boolean }[];
@@ -23,6 +25,7 @@ export function ZoneLettre({
   let rang = 0;
   return (
     <Papier className="flex flex-col gap-3.5 px-6 pb-[26px] pt-[30px] md:gap-4 md:px-11 md:pb-9 md:pt-10">
+      {entete ? <EnTeteCarte>{entete}</EnTeteCarte> : null}
       <h2 className="font-titre text-[32px] font-semibold leading-none tracking-[-0.02em] text-violet md:text-[40px]">{titre}</h2>
       {ligne ? <p className="text-[14px] text-violet">{ligne}</p> : null}
       {exercices.length ? (
@@ -48,11 +51,17 @@ export function ZoneLettre({
   );
 }
 
+// La prochaine séance en tête de la même carte (dashboard v2), un filet, puis les pratiques.
+function EnTeteCarte({ children }: { children: React.ReactNode }) {
+  return <div className="mb-1 flex flex-col gap-4 border-b border-[var(--filet-papier-fort)] pb-5 md:pb-6">{children}</div>;
+}
+
 // L'état d'attente de la même zone (maquettes A-dashboard-attente) : le même titre, une phrase,
 // et « Relire ta séance N » si le transcript est prêt. Pas de liste, pas de bouton rouge.
-export function ZonePratiquesAttente({ titre, relire }: { titre: string; relire: { numero: number; lien: string } | null }) {
+export function ZonePratiquesAttente({ titre, relire, entete }: { titre: string; relire: { numero: number; lien: string } | null; entete?: React.ReactNode }) {
   return (
     <Papier className="flex flex-col gap-3.5 px-6 pb-[26px] pt-[30px] md:gap-4 md:px-11 md:pb-9 md:pt-10">
+      {entete ? <EnTeteCarte>{entete}</EnTeteCarte> : null}
       <h2 className="font-titre text-[32px] font-semibold leading-none tracking-[-0.02em] text-violet md:text-[40px]">{titre}</h2>
       <p className="text-[17px] leading-[1.5] text-encre">Cloé les prépare. Elle te prévient dès qu’elles sont là.</p>
       {relire ? (

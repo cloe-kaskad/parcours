@@ -20,6 +20,7 @@ export function GesteEcrire({
   placeholder = "Écris ici, ça reste dans ton carnet.",
   choixAborder = false,
   aAborder = false,
+  contour = false,
 }: {
   pastille?: boolean;
   entete?: React.ReactNode;
@@ -31,6 +32,8 @@ export function GesteEcrire({
   placeholder?: string;
   choixAborder?: boolean;
   aAborder?: boolean;
+  // « Écrire » en bouton à filet violet, dans une carte blanche (carte « ton carnet » du dashboard v2).
+  contour?: boolean;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const [texte, setTexte] = useState(note?.contenu ?? "");
@@ -139,7 +142,7 @@ export function GesteEcrire({
         <div className="flex items-end justify-between gap-3">
           {entete}
           {ouvert ? null : (
-            <button type="button" onClick={ouvrir} className="bouton-rouge">
+            <button type="button" onClick={ouvrir} className={contour ? "bouton-contour" : "bouton-rouge"}>
               Écrire
             </button>
           )}

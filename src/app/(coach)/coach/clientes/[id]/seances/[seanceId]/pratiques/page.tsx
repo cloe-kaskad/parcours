@@ -10,7 +10,7 @@ import { ajouterRessourceSeance, retirerPartage } from "@/lib/actions/ressources
 import { exigerEquipe } from "@/lib/auth";
 import { avantOuverture, jourEtMois } from "@/lib/dates";
 import { chargerLettreCoach, clienteDuParcours, epinglesDe, serieDeSeance, texteSeance } from "@/lib/db/coach";
-import { creerLettre } from "@/lib/actions/lettres";
+import { creerLettre, retirerLettre } from "@/lib/actions/lettres";
 import { libelleType } from "@/lib/ressources";
 import { entreeSuite, suiteDeSeance } from "@/lib/suite";
 import { createClient } from "@/lib/supabase/server";
@@ -180,6 +180,15 @@ export default async function PageEditeur({ params }: PageProps<"/coach/clientes
           nombreRessources: (affectations ?? []).length,
         }}
       />
+      {/* Retirer des pratiques déjà envoyées : avant, dans « Voir comme elle », qui ne montre plus que son espace. */}
+      {lettre.publiee_at ? (
+        <Colonne className="pb-16">
+          <div className="flex flex-wrap items-center gap-x-3 border-t border-[var(--filet-papier)] pt-4 text-[14px] text-violet">
+            <span>Envoyées{avantOuverture(lettre.publiee_at) ? "" : ` le ${jourEtMois(lettre.publiee_at)}`}.</span>
+            <Confirmer action={retirerLettre} libelle="retirer de son espace" question={`Elles disparaissent de l’espace de ${cliente.prenom}. Tu confirmes ?`} valeurs={{ id: lettre.id }} />
+          </div>
+        </Colonne>
+      ) : null}
     </PageCoach>
   );
 }

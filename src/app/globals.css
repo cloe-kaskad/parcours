@@ -242,6 +242,31 @@ html {
   background: var(--rouge);
   color: var(--creme);
 }
+/* Sur une carte blanche (carte « ton carnet » du dashboard v2) */
+.bouton-contour {
+  font-family: var(--font-titre);
+  font-size: 15px;
+  font-weight: 600;
+  min-height: var(--tactile);
+  padding: 12px 18px 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(89 17 77 / 0.4);
+  color: var(--violet);
+}
+.pastille-papier {
+  font-size: 14px;
+  padding: 10px 13px 8px;
+  border-color: rgb(89 17 77 / 0.35);
+  color: var(--violet);
+}
+.pastille-papier[aria-pressed="true"] {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: var(--creme);
+}
+.pastille-papier:disabled {
+  cursor: default;
+}
 
 /* Suivi en un geste : petit à l'œil, 44 px sous le doigt */
 .suivi {

@@ -38,8 +38,17 @@ function Dessin({ stations, graine, format, className, debut }: { stations: Stat
 // le début du parcours (« mars 2026 ») et « aujourd'hui ».
 // « compact » : toujours le dessin du téléphone, à ses proportions (vue équipe, dans une carte).
 // « bande » : 120 px de haut, dans la vue équipe.
-export function TraceChemin({ stations, graine, debut = null, compact = false, bande = false }: { stations: Station[]; graine: string; debut?: string | null; compact?: boolean; bande?: boolean }) {
+// « surPhoto » : sans fond, il court sur le bas de la couverture (en-tête compact du dashboard v2).
+export function TraceChemin({ stations, graine, debut = null, compact = false, bande = false, surPhoto = false }: { stations: Station[]; graine: string; debut?: string | null; compact?: boolean; bande?: boolean; surPhoto?: boolean }) {
   const texteDebut = debut ? moisAnnee(debut) : null;
+  if (surPhoto) {
+    return (
+      <div className="h-full w-full">
+        <Dessin stations={stations} graine={graine} format={FORMAT_MOBILE} className="md:hidden" debut={texteDebut} />
+        <Dessin stations={stations} graine={graine} format={FORMAT_LARGE} className="hidden md:block" debut={texteDebut} />
+      </div>
+    );
+  }
   if (bande) {
     return (
       <div className="h-[120px] w-full overflow-hidden rounded-[6px] bg-violet-nuit">

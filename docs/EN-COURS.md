@@ -555,3 +555,18 @@ Inchangées : `/coach` (agenda), `/emilien` (« séances à lire »), `/coach/cl
 ### Section 10 : ne pas construire sans accord
 - [ ] « Le relancer » à côté du retard d'Émilien (dessiné, pas validé)
 - [ ] Stations : conservées côté équipe seulement, supprimées seulement si Cloé le demande
+
+## Dashboard cliente, mise en page v2 (demande du 29 novembre 2026, REFONTE-PAR-SEANCE 5.1)
+- [x] En-tête compact : couverture, prénom et chemin dans un seul bloc (310 px ordinateur, 264 px téléphone)
+- [x] Deux colonnes sur ordinateur : carte séance et pratiques puis « pour toi » à gauche ; « tes séances » puis « ton carnet » à droite
+- [x] Une colonne sur téléphone : en-tête, séance et pratiques, tes séances (3), ton carnet, pour toi, pied
+- [x] Humeur intégrée à la carte « ton carnet », fonctionnement inchangé
+- [x] « Voir comme elle » sans bandeau d'outils, identique à ce que voit la cliente
+- [x] « Changer la couverture », « Modifier l'intention », « Modifier le chemin » dans l'onglet « Elle » de la fiche
+- [x] Captures téléphone et ordinateur
+- [x] Build, lint, push
+- Composant commun src/components/espace/Tableau.tsx : l'espace de la cliente et « Voir comme elle » affichent la même chose (« Voir comme elle » : humeur et carnet en lecture seule, liens vers les pages de l'équipe, plus aucun outil).
+- Onglet « Elle » : nouvelle rubrique « Couverture » (aperçu, « Changer la couverture » avec la banque et le dépôt d'une image) ; « Modifier l'intention » sorti du pli pour être visible ; « Modifier le chemin » ; la phrase « elle ne voit plus le chemin » corrigée.
+- Ce qui vivait seulement dans « Voir comme elle » et n'existait nulle part ailleurs : « retirer » des pratiques envoyées, remis sur la page pratiques de la séance (« retirer de son espace »). Les autres outils (écrire les pratiques, partager une ressource, nouvelle séance, essai d'Émilien, fiche, Drive) existaient déjà ailleurs.
+- Sur l'espace cliente, le bandeau du haut (logo, prénom vers « Mon compte », déconnexion) n'est plus affiché, comme sur les maquettes : le logo est dans l'en-tête, « Mon compte » et la déconnexion dans le pied. La carte « ton carnet » montre la dernière entrée (les autres dans « Tout le carnet »).
+- Captures design/captures-refonte/7-* (page d'essai locale, données inventées, retirée ensuite ; aucune donnée en base touchée). À vérifier par Cloé sur un vrai compte : choisir une humeur depuis la carte « ton carnet ».
