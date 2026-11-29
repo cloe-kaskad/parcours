@@ -41,14 +41,15 @@ export async function creerLettre(fd: FormData) {
   const clienteId = texte(fd, "cliente_id");
   const seanceId = texte(fd, "seance_id") || null;
   const supabase = await createClient();
-  let brouillons = supabase.from("pratiques_series").select("id, seance_id").eq("parcours_id", parcoursId).is("publiee_at", null).order("created_at", { ascending: false }).limit(1);
-  if (seanceId) brouillons = brouillons.eq("seance_id", seanceId);
-  const { data: existant } = await brouillons.maybeSingle();
-  // Les pratiques vivent sous la séance qui les produit (étape 4 de la suite).
+  // Les pratiques vivent sous la séance qui les produit (étape 4 de la suite), une seule série par séance
+  // (index de la migration 0012) : s'il y en a déjà une, envoyée ou en brouillon, on la rouvre.
   const adresse = (seance: string | null) => (seance ? `/coach/clientes/${clienteId}/seances/${seance}/pratiques` : `/coach/clientes/${clienteId}`);
-  if (existant) redirect(adresse(existant.seance_id));
   const { data: seances } = await supabase.from("seances").select("id, numero, statut").eq("parcours_id", parcoursId).order("numero", { ascending: false }).returns<{ id: string; numero: number; statut: string }[]>();
   const derniere = seanceId ? seances?.find((s) => s.id === seanceId) : seances?.find((s) => s.statut === "faite");
+  if (derniere) {
+    const { data: existante } = await supabase.from("pratiques_series").select("id").eq("seance_id", derniere.id).limit(1).maybeSingle();
+    if (existante) redirect(adresse(derniere.id));
+  }
   const { error } = await supabase.from("pratiques_series").insert({ parcours_id: parcoursId, seance_id: derniere?.id ?? null, titre: `Pratiques pour la séance ${(derniere?.numero ?? 0) + 1}` });
   if (error) throw error;
   rafraichir();
