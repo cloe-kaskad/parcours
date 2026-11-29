@@ -79,21 +79,32 @@ La suite s'affiche en trois tailles à partir du même composant :
 
 ## 5. Les trois écrans maquettés
 
-### 5.1 Accueil de la cliente
+### 5.1 Accueil de la cliente : le dashboard existant, conservé
 
-En-tête violet :
-- « Ta prochaine séance », la date en grand, « dans N jours ». Si la date n'est pas fixée : « date à fixer avec Cloé ».
-- « Les mots clés de ta séance 7 » puis les trois mots en Libre Baskerville italique, séparés par un point rose. Sous la date sur téléphone, à droite de la date sur ordinateur.
-- Pas de chemin tracé ni de nom de station côté cliente.
+**CORRECTION du 30 novembre.** Une première version de ce brief remplaçait le dashboard par un nouvel accueil sans couverture ni chemin. C'était une erreur de maquette. Le dashboard validé reste l'accueil de la cliente, tel qu'il était : couverture (avec « Changer la couverture » dans « Voir comme elle »), chemin tracé avec les stations et ses deux repères, accès directs, prochaine séance, météo et musique, « Mes pratiques pour la séance N », carnet, « pour toi », mémoire, pied.
 
-Corps, selon l'état :
-- **Pratiques reçues** : « D'ici là », les exercices en cartes à déplier directement sur l'accueil (texte de l'exercice, ce qu'elle a déjà écrit, zone pour écrire), puis « Tes ressources » avec vignette, puis « Écrire dans mon carnet ». Aucun compteur, aucun pourcentage, aucune case à cocher.
-- **En attente** : une carte « Cloé prépare tes pratiques. Elle te prévient dès qu'elles sont là. », « Relire ta séance 7 » si le transcript est prêt, « Écrire dans mon carnet ».
-- **Avant la séance 1** : la date de la première séance, rien d'autre.
+Si tu as déjà remplacé le dashboard, restaure-le depuis l'historique git (composants, couverture, bouton, chemin) et vérifie que les photos de couverture et les stations sont toujours en base.
 
-Dessous : « Mes séances », de la plus récente à la plus ancienne, en fil vertical. Chaque ligne : numéro, date, trois mots, lien « Relire ». En bas du fil, un lien « Toutes mes ressources ».
+Seules ces choses changent sur le dashboard :
+- **La zone « Mes pratiques pour la séance N » a un état d'attente.** Tant que les pratiques de la prochaine séance ne sont pas envoyées, elle affiche le même titre, puis « Cloé les prépare. Elle te prévient dès qu'elles sont là. » et un lien « Relire ta séance N-1 » si le transcript est prêt. Pas de liste, pas de bouton rouge. Maquettes : A-dashboard-attente-mobile et A-dashboard-attente-desktop.
+- **Cette zone ne montre jamais d'anciennes pratiques.** Dès qu'une séance a eu lieu, les pratiques qui la préparaient quittent le dashboard et se rangent dans la page de la séance qui les a produites.
+- **La carte « Prochaine séance »** affiche « date à fixer avec Cloé » quand la date n'est pas saisie.
+- **« Mémoire »** liste toutes les séances passées, de la plus récente à la plus ancienne, y compris la dernière dès que son transcript est prêt.
+- **Avant la séance 1** : la date de la première séance, pas de zone pratiques, pas de mémoire.
 
-La veille et le jour même, le sous-titre de l'en-tête devient « demain » puis « aujourd'hui ».
+Aucun compteur, aucun pourcentage, aucune case à cocher.
+
+### 5.1 bis Page d'une séance, côté cliente
+
+C'est ici, et seulement ici, que l'en-tête porte les trois mots.
+
+- En-tête violet : « ← Mon espace », la date en vignette calendrier, « Séance 9 », puis « Les mots clés de ta séance 9 » et les trois mots en Libre Baskerville italique, séparés par un point rose. Sous le titre sur téléphone, à droite sur ordinateur.
+- « Relire la séance » : le début du transcript, puis « Lire toute la séance ».
+- « Tes pratiques après cette séance » : les exercices envoyés après cette séance. Si ce sont celles à faire en ce moment, afficher « à faire d'ici le [date] » et le bouton « Ouvrir mes pratiques ». Sinon, simple lecture.
+- « Tes ressources » : celles envoyées après cette séance.
+- « Ce que tu as écrit » : ses notes sous les exercices et ses notes de carnet de la période.
+
+Maquettes : D-v2-seance-cliente-mobile et D-v2-seance-cliente-desktop.
 
 ### 5.2 Page d'une séance passée, côté Cloé
 
@@ -126,7 +137,6 @@ Un seul bouton rouge par écran, toujours l'étape en cours.
 | Avant la séance | Devient « Préparer la séance N » : ce qu'elle a écrit depuis la séance précédente, les pratiques envoyées, le retour d'Émilien, la préparation de Cloé, dans cet ordre. Puis la version séance. |
 | Écrire les pratiques | Devient l'étape 4 : exercices et ressources dans le même écran, un seul envoi, échéance affichée. Sur ordinateur, le retour d'Émilien est lisible à côté. |
 | Confirmation d'envoi | Devient l'étape 5 (texte WhatsApp, « Copier le texte »). |
-| Page d'une séance passée, côté cliente | Dans l'ordre : trois mots, transcript, pratiques reçues après cette séance, ressources, ce qu'elle a écrit. Pour la séance la plus récente, les pratiques ne sont pas répétées : elles sont en tête de l'accueil. |
 | Espace d'Émilien | Sa liste devient « séances à lire », avec l'échéance de son retour (13 jours avant la séance suivante), le retard en rouge, et l'ajout d'images dans son texte. |
 | Mode en séance | Inchangé, ouvert depuis « Préparer la séance ». |
 | Créer une cliente | À compléter pour l'état « avant la séance 1 ». |
@@ -134,15 +144,12 @@ Un seul bouton rouge par écran, toujours l'étape en cours.
 
 ## 7. Les pages à supprimer comme pages à part
 
-Chaque ancienne adresse redirige vers le nouvel emplacement.
+**Côté cliente, rien n'est supprimé.** Le dashboard, la page « Mes pratiques », la médiathèque « pour toi », le carnet et le chemin restent. Si tu en as déjà retiré, restaure-les.
+
+Côté équipe seulement, chaque ancienne adresse redirige vers le nouvel emplacement :
 
 | Page | Où va son contenu |
 |---|---|
-| Mes pratiques (cliente) | Accueil, sous « D'ici là ». |
-| Pour toi, la médiathèque | Les ressources vivent sous chaque séance. La liste cumulée reste accessible par « Toutes mes ressources ». |
-| Mémoire, À lire | Page de chaque séance passée. |
-| Carnet (page cliente) | Les notes se rangent par intervalle. Seul l'écran d'écriture reste. |
-| Le chemin tracé (cliente) | Supprimé côté cliente. Remplacé par les trois mots dans l'en-tête et dans « Mes séances ». |
 | Saisie en série, Temps 2 | Remplacés par la suite en cinq étapes. |
 | Bandeau « pratiques » à quatre états de la fiche | Remplacé par la suite. |
 
@@ -150,7 +157,7 @@ Chaque ancienne adresse redirige vers le nouvel emplacement.
 
 - Mots de l'interface : « séance », « pratiques », « exercice », « ressources », « carnet ». Jamais « lettre », nulle part, ni dans les adresses de pages.
 - Libellés fixes : « Écrire les pratiques », « Reprendre le brouillon », « Envoyer à [prénom] », « Préparer la séance N », « Les mots clés de ta séance N ».
-- Côté cliente, les pratiques ne sont pas numérotées par séance : « D'ici là » en tête, « après cette séance » dans l'historique.
+- Côté cliente : « Mes pratiques pour la séance N » sur le dashboard (N = la séance à venir), « Tes pratiques après cette séance » dans la page d'une séance.
 - Peu de texte d'interface. Pas de gamification : ni compteur, ni progression, ni badge, ni félicitations.
 - Le retour d'Émilien et la préparation de Cloé ne sont jamais visibles par la cliente. Vérifie-le aussi au niveau des droits d'accès aux données, pas seulement à l'affichage.
 - Téléphone d'abord, ordinateur ensuite, pour chaque écran. Pas de lien sous 14px, zones tactiles de 44px.
@@ -161,8 +168,12 @@ Chaque ancienne adresse redirige vers le nouvel emplacement.
 Dans design/ecrans/ :
 
 Accueil de la cliente
-- refonte-1-accueil-cliente.dc.html et refonte-1-accueil-cliente-desktop.dc.html
-- refonte-1-accueil-cliente-attente.dc.html et refonte-1-accueil-cliente-attente-desktop.dc.html
+- A-dashboard-mobile.dc.html et A-dashboard-desktop.dc.html (le dashboard validé, inchangé)
+- A-dashboard-attente-mobile.dc.html et A-dashboard-attente-desktop.dc.html (pratiques en attente)
+- Les fichiers refonte-1-accueil-cliente-* sont périmés : ne pas s'en servir.
+
+Page d'une séance, côté cliente
+- D-v2-seance-cliente-mobile.dc.html et D-v2-seance-cliente-desktop.dc.html
 
 Page d'une séance passée, côté Cloé
 - refonte-2-seance-cloe.dc.html et refonte-2-seance-cloe-desktop.dc.html

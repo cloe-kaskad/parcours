@@ -1,6 +1,7 @@
 import "server-only";
 import { aujourdhuiParis } from "@/lib/dates";
 import { urlSignee } from "@/lib/fichiers";
+import { etatCliente, intervalleDeNote } from "@/lib/suite";
 import { createClient } from "@/lib/supabase/server";
 import type {
   JournalEntree,
@@ -32,24 +33,26 @@ export async function mesSeances(parcoursId: string) {
   return data ?? [];
 }
 
-// La lettre en cours : la dernière rendue visible, ses exercices et ceux où elle a écrit.
-export async function lettreEnCours(parcoursId: string, clienteId: string) {
+// La zone « Mes pratiques pour la séance N » du dashboard (docs/REFONTE-PAR-SEANCE.md, 5.1).
+// L'état vient de etatCliente : seules les pratiques produites par la dernière séance vécue,
+// et seulement si elles sont envoyées. Jamais d'anciennes pratiques : sinon, l'état d'attente.
+export async function pratiquesPourProchaine(parcoursId: string, clienteId: string, seances: Seance[], maintenant = new Date()) {
   const supabase = await createClient();
-  const { data: lettre } = await supabase
+  const { data: series } = await supabase
     .from("pratiques_series")
     .select("*")
     .eq("parcours_id", parcoursId)
     .not("publiee_at", "is", null)
-    .order("publiee_at", { ascending: false })
-    .limit(1)
-    .maybeSingle<PratiquesSerie>();
-  if (!lettre) return null;
+    .returns<PratiquesSerie[]>();
+  const etat = etatCliente(seances, series ?? [], maintenant);
+  const lettre = etat.pratiquesAFaire ? (series ?? []).find((x) => x.id === etat.pratiquesAFaire!.id)! : null;
+  if (!lettre) return { etat, enCours: null };
   const { data: exercices } = await supabase.from("pratiques").select("*").eq("serie_id", lettre.id).order("ordre").returns<Pratique[]>();
   const ids = (exercices ?? []).map((e) => e.id);
   const { data: notes } = ids.length
     ? await supabase.from("journal").select("pratique_id").eq("cliente_id", clienteId).in("pratique_id", ids).returns<{ pratique_id: string }[]>()
     : { data: [] };
-  return { lettre, exercices: exercices ?? [], ecrits: new Set((notes ?? []).map((n) => n.pratique_id)) };
+  return { etat, enCours: { lettre, exercices: exercices ?? [], ecrits: new Set((notes ?? []).map((n) => n.pratique_id)) } };
 }
 
 export async function mesRessources(parcoursId: string, clienteId: string) {
@@ -124,20 +127,38 @@ export async function maLettre(id: string, clienteId: string, brouillonPermis = 
   return { lettre, exercices: exercices ?? [], notes: notes ?? [], avant: avant ?? [] };
 }
 
-// Une séance à relire, et la lettre écrite après.
-export async function maSeance(id: string) {
+// La page d'une séance, côté cliente (docs/REFONTE-PAR-SEANCE.md, 5.1 bis) : la séance, les pratiques
+// envoyées après elle, ses ressources, et ce qu'elle a écrit dans l'intervalle. La RLS garde le reste.
+export async function maSeance(id: string, clienteId: string, maintenant = new Date()) {
   const supabase = await createClient();
   const { data: seance } = await supabase.from("seances").select("*").eq("id", id).eq("statut", "faite").maybeSingle<Seance>();
   if (!seance) return null;
-  const { data: lettre } = await supabase
-    .from("pratiques_series")
-    .select("id, titre")
-    .eq("seance_id", id)
-    .not("publiee_at", "is", null)
-    .order("publiee_at", { ascending: false })
-    .limit(1)
-    .maybeSingle<{ id: string; titre: string }>();
-  return { seance, lettre };
+  const [seances, { data: series }] = await Promise.all([
+    mesSeances(seance.parcours_id),
+    supabase.from("pratiques_series").select("*").eq("parcours_id", seance.parcours_id).not("publiee_at", "is", null).returns<PratiquesSerie[]>(),
+  ]);
+  const etat = etatCliente(seances, series ?? [], maintenant);
+  const lettre = (series ?? []).filter((x) => x.seance_id === id).sort((a, b) => (b.publiee_at ?? "").localeCompare(a.publiee_at ?? ""))[0] ?? null;
+  const [{ data: exercices }, carnet, cartes] = await Promise.all([
+    lettre ? supabase.from("pratiques").select("*").eq("serie_id", lettre.id).order("ordre").returns<Pratique[]>() : Promise.resolve({ data: [] as Pratique[] }),
+    entreesCarnet(clienteId),
+    cartesRessources(seance.parcours_id, clienteId),
+  ]);
+  // Ce qu'elle a écrit : sous ces pratiques, et dans son carnet entre cette séance et la suivante.
+  const idsExercices = new Set((exercices ?? []).map((e) => e.id));
+  const ecrit = carnet
+    .filter((e) => (lettre && e.serie_id === lettre.id) || (e.pratique_id && idsExercices.has(e.pratique_id)) || (!e.serie_id && !e.pratique_id && intervalleDeNote(e.created_at, seances) === seance.numero))
+    .reverse();
+  return {
+    seance,
+    lettre,
+    exercices: exercices ?? [],
+    ecrits: new Set(ecrit.flatMap((e) => (e.pratique_id ? [e.pratique_id] : []))),
+    aFaire: Boolean(lettre && etat.pratiquesAFaire?.id === lettre.id),
+    prochaine: etat.prochaine,
+    ressources: cartes.filter((c) => c.a.seance_id === id),
+    ecrit,
+  };
 }
 
 // Les ressources prêtes à afficher, lien ouvert vers le fichier s'il y en a un.

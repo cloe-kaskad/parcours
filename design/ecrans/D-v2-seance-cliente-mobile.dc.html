@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Une séance, côté cliente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF6EF}
+a{color:#59114D;text-decoration:none}a:hover{color:#E6361D}
+.ls{font-family:'League Spartan',sans-serif}
+.dm{font-family:'DM Sans',sans-serif}
+.bk{font-family:'Libre Baskerville',serif;font-style:italic}
+.paper{}
+.h{font-family:'League Spartan',sans-serif;font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1;color:#59114D;margin:0}
+.lab{font-family:'Libre Baskerville',serif;font-style:italic;font-size:13px;color:#59114D}
+.meta{font-family:'DM Sans',sans-serif;font-size:13px;color:#59114D;opacity:.85}
+.tool{font-family:'League Spartan',sans-serif;font-size:14px;font-weight:600;color:#59114D;background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.btn{font-family:'League Spartan',sans-serif;font-size:15px;font-weight:600;border-radius:999px;padding:12px 18px 10px;min-height:44px;cursor:pointer;border:0}
+.btn.red{background:#E6361D;color:#F5EDE3}
+.btn.ghost{background:none;border:1px solid rgba(89,17,77,.4);color:#59114D}
+/* Lire */
+.lire{font-family:'DM Sans',sans-serif;font-size:17px;line-height:1.65;color:#111;max-width:66ch}
+.lire p{margin:0 0 1.15em}
+.lire h3{font-family:'League Spartan',sans-serif;font-size:20px;font-weight:600;letter-spacing:-0.01em;line-height:1.15;color:#59114D;margin:1.7em 0 .55em}
+.lire h3:first-child{margin-top:0}
+.lire strong{font-weight:600;color:#111}
+.lire blockquote{margin:0 0 1.15em;padding:2px 0 2px 18px;border-left:2px solid #F7BECA;color:#59114D}
+.lire ul.noms{list-style:none;margin:0 0 1.15em;padding:0}
+.lire ul.noms li{margin:0 0 .55em;padding-left:1.2em;text-indent:-1.2em}
+.lire ul.noms strong{color:#59114D}
+.lire .who{font-family:'League Spartan',sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em;color:#59114D;margin:0 0 2px}
+.lire .elle{padding-left:18px;border-left:2px solid #F7BECA}
+.lire .sig{font-family:'League Spartan',sans-serif;font-weight:600;color:#59114D}
+.fold{position:relative;max-height:168px;overflow:hidden}
+.fold:after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(to bottom,rgba(250,246,239,0),#FAF6EF)}
+.foldbar{display:flex;justify-content:space-between;align-items:baseline;padding-top:8px}
+.rd{font-family:'League Spartan',sans-serif;font-size:16px;font-weight:600;color:#59114D;background:none;border:0;padding:8px 0;cursor:pointer;min-height:44px}
+/* voix */
+.v-cloe{font-family:'DM Sans',sans-serif;font-size:17px;line-height:1.65;color:#111}
+.v-elle{background:#FFFFFF;border:1px solid rgba(89,17,77,.14);border-left:3px solid #F7BECA;border-radius:0 6px 6px 0;padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.v-elle .tag{font-family:'League Spartan',sans-serif;font-size:13px;font-weight:600;color:#59114D}
+.v-elle .tag span{font-family:'DM Sans',sans-serif;font-weight:400;opacity:.8}
+.v-elle p{margin:0;font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.6;color:#111}
+.v-em{display:flex;gap:12px;align-items:flex-start;padding:12px 0 2px}
+.v-em .mono{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#3D0A34;color:#F7BECA;font-family:'League Spartan',sans-serif;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.v-em .tag{font-family:'League Spartan',sans-serif;font-size:13px;font-weight:600;color:#3D0A34}
+.v-em .tag span{font-family:'DM Sans',sans-serif;font-weight:400;opacity:.75}
+.v-em p{margin:4px 0 0;font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;color:#3D0A34}
+/* écrire */
+.wz{background:#FFFFFF;border:1px dashed rgba(89,17,77,.35);border-radius:6px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:text;min-height:52px;box-sizing:border-box}
+.wz .ph{font-family:'DM Sans',sans-serif;font-size:16px;color:#59114D;opacity:.75}
+.wz .go{font-family:'League Spartan',sans-serif;font-size:15px;font-weight:600;color:#E6361D}
+.wa{background:#FFFFFF;border:1px solid rgba(89,17,77,.14);border-left:3px solid #F7BECA;border-radius:0 6px 6px 0;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.wa textarea{width:100%;box-sizing:border-box;background:transparent;border:0;outline:0;resize:none;font-family:'DM Sans',sans-serif;font-size:17px;line-height:1.6;color:#111;min-height:140px;padding:0}
+.cal{width:44px;flex:0 0 44px;border:1px solid rgba(89,17,77,.3);border-radius:6px;overflow:hidden;text-align:center}
+.cal .mo{font-family:'League Spartan',sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:#59114D;color:#F5EDE3;padding:4px 0 2px}
+.cal .dd{font-family:'League Spartan',sans-serif;font-size:20px;font-weight:600;color:#111;padding:5px 0 3px;line-height:1}
+.mark{display:inline-flex;align-items:center;gap:6px;background:#F7BECA;color:#3D0A34;border-radius:999px;padding:5px 10px 4px;font-family:'League Spartan',sans-serif;font-size:12px;font-weight:600;white-space:nowrap}
+.mark:before{content:'';width:6px;height:6px;border-radius:50%;background:#E6361D}
+.sec{display:flex;flex-direction:column;gap:12px;padding:30px 0 0}
+
+.k{font-family:'League Spartan',sans-serif;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#59114D}
+.card{background:#FFFFFF;border:1px solid rgba(89,17,77,.14);border-radius:10px}
+.m13{font-family:'DM Sans',sans-serif;font-size:13px;color:#59114D}
+.who{font-family:'League Spartan',sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em;color:#59114D;margin:0 0 2px}
+.tp{margin:0;font-family:'DM Sans',sans-serif;font-size:17px;line-height:1.65;color:#111}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1820px; box-sizing: border-box; background: #FAF6EF; display: flex; flex-direction: column">
+<div style="background: #59114D; padding: 14px 22px 28px; display: flex; flex-direction: column; gap: 24px"><div style="display: flex; justify-content: space-between; align-items: center"><a href="Main.dc.html" class="ls" style="font-size: 14px; font-weight: 600; color: #F5EDE3; min-height: 44px; display: inline-flex; align-items: center">← Mon espace</a><img src="../assets/logo-clair-rouge.svg" alt="Blocages &amp; Intuition" style="height: 32px; width: auto; display: block"></div>
+<div style="display: flex; align-items: center; gap: 16px"><div aria-hidden="true" style="width: 52px; flex: 0 0 52px; border: 1px solid rgba(245,237,227,.35); border-radius: 6px; overflow: hidden; text-align: center"><div class="ls" style="font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: #F7BECA; color: #3D0A34; padding: 5px 0 3px">oct</div><div class="ls" style="font-size: 26px; font-weight: 600; color: #F5EDE3; padding: 7px 0 4px; line-height: 1">23</div></div><div style="display: flex; flex-direction: column; gap: 4px"><h1 class="ls" style="margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -0.03em; line-height: .92; color: #F5EDE3">Séance 9</h1><span class="bk" style="font-size: 14px; color: #F5EDE3; opacity: .85">jeudi 23 octobre</span></div></div>
+<div style="border-top: 1px solid rgba(245,237,227,.28); padding-top: 18px; display: flex; flex-direction: column; gap: 8px"><span class="k" style="color: #F7BECA">Les mots clés de ta séance 9</span><span class="bk" style="font-size: 27px; line-height: 1.2; color: #F5EDE3">Ma boussole <span style="color: #F7BECA">·</span> Le lexique <span style="color: #F7BECA">·</span> Attali</span></div></div>
+<div style="padding: 30px 22px 56px; display: flex; flex-direction: column; gap: 34px"><div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; flex-direction: column; gap: 3px"><h2 class="h">Relire la séance</h2></div><div class="card" style="padding: 20px 20px 8px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden"><div><div class="who">Cloé</div><p class="tp">Raconte-moi Attali. Pas le rendez-vous, le moment d'avant.</p></div><div style="padding-left: 16px; border-left: 2px solid #F7BECA"><div class="who">Déborah</div><p class="tp">Avant, je suis allée nager. Trente minutes, d'affilée, je ne m'arrêtais pas. Je ne sais pas pourquoi j'ai fait ça.</p></div><div style="opacity: .35"><div class="who">Cloé</div><p class="tp">Et dans la pièce, ensuite ?</p></div><div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(89,17,77,.12)"><a href="#" class="ls" style="font-size: 16px; font-weight: 600; color: #59114D; min-height: 48px; display: inline-flex; align-items: center">Lire toute la séance →</a><span class="m13">1h12</span></div></div></div><div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; flex-direction: column; gap: 3px"><h2 class="h">Tes pratiques après cette séance</h2><span class="m13">à faire d'ici le lundi 16 novembre</span></div><div class="card" style="padding: 8px 20px 20px; display: flex; flex-direction: column"><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 13px 0; border-bottom: 1px solid rgba(89,17,77,.12)"><span class="ls" style="font-size: 19px; font-weight: 600; color: #111">1. Les deux colonnes</span><span class="m13">tu as écrit</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 13px 0; border-bottom: 1px solid rgba(89,17,77,.12)"><span class="ls" style="font-size: 19px; font-weight: 600; color: #111">2. Le quart d'heure d'avant</span><span class="m13"></span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 13px 0"><span class="ls" style="font-size: 19px; font-weight: 600; color: #111">3. Trois vocaux</span><span class="m13"></span></div><a href="#" class="btn red" style="align-self: flex-start; margin-top: 8px; display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; font-size: 16px">Ouvrir mes pratiques</a></div></div><div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; flex-direction: column; gap: 3px"><h2 class="h">Tes ressources</h2></div><a href="#" class="card" style="display: flex; gap: 14px; align-items: center; padding: 10px; color: #111"><img src="../assets/vignette-pepin.jpg" alt="" style="width: 72px; height: 72px; object-fit: cover; border-radius: 6px; display: block; flex: 0 0 72px"><div style="display: flex; flex-direction: column; gap: 3px"><span class="k" style="color: #E6361D; font-size: 11px">Podcast · 42 min</span><span class="ls" style="font-size: 18px; font-weight: 600; line-height: 1.1">Que cache notre besoin de reconnaissance ?</span><span class="m13">Charles Pépin</span></div></a><a href="#" class="card" style="display: flex; gap: 14px; align-items: center; padding: 10px; color: #111"><img src="../assets/vignette-alice-diop.jpg" alt="" style="width: 72px; height: 72px; object-fit: cover; border-radius: 6px; display: block; flex: 0 0 72px"><div style="display: flex; flex-direction: column; gap: 3px"><span class="k" style="color: #E6361D; font-size: 11px">Podcast</span><span class="ls" style="font-size: 18px; font-weight: 600; line-height: 1.1">De l'intime à l'universel avec Alice Diop</span><span class="m13">France Inter</span></div></a></div><div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; flex-direction: column; gap: 3px"><h2 class="h">Ce que tu as écrit</h2></div><div class="v-elle"><div class="tag">Tu as écrit <span>· 4 novembre, sous « Les deux colonnes »</span></div><p>Colonne 1, j'ai mis cinq noms en trois minutes. Colonne 2, rien encore. Je sais exactement pourquoi.</p></div><div class="v-elle"><div class="tag">Tu as écrit <span>· 7 novembre, dans ton carnet</span></div><p>RDV Google où l'image que j'avais de Marie, que j'admirais chez Canal, a changé. Je me suis sentie d'égale à égale.</p></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

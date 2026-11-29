@@ -42,7 +42,12 @@ export async function avecEquipeUne<T extends { id: string } & Partial<ChampsEqu
 // Écrit un ou plusieurs des trois champs d'une séance.
 export async function ecrireEquipe(supabase: Client, seanceId: string, champs: Partial<ChampsEquipe>) {
   const { error } = await supabase.from("seances_equipe").upsert({ seance_id: seanceId, ...champs }, { onConflict: "seance_id" });
-  if (!error) return { error: null };
+  if (!error) {
+    // La station validée se voit aussi sur le chemin de la cliente (correction du 30 novembre) :
+    // elle est recopiée dans seances.station_validee, que la cliente lit. La migration 0012 doit garder cette colonne.
+    if ("station_validee" in champs) return supabase.from("seances").update({ station_validee: champs.station_validee }).eq("id", seanceId);
+    return { error: null };
+  }
   if (tableAbsente(error)) return supabase.from("seances").update(champs).eq("id", seanceId);
   return { error };
 }

@@ -3,7 +3,13 @@ import { Calendrier } from "./Calendrier";
 
 export function ProchaineSeance({ date, point }: { date: string | null; point: string | null }) {
   if (!date) {
-    return <p className="font-italique text-[14px] italic text-creme/70">Pas encore de date. Cloé te la proposera bientôt.</p>;
+    return (
+      <div className="flex flex-col gap-1">
+        <p className="text-[14px] tracking-[0.02em] text-rose">Prochaine séance</p>
+        <p className="t-seance text-creme md:text-[30px]!">date à fixer avec Cloé</p>
+        {point ? <p className="font-italique text-[14px] italic text-creme/70">{point}</p> : null}
+      </div>
+    );
   }
   return (
     <div className="flex items-center gap-4 md:gap-5">
