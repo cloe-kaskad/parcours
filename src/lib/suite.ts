@@ -245,3 +245,49 @@ export function intervalleDeNote(ecriteLe: string, seances: Pick<SeanceCliente, 
   const avant = seances.filter((s) => s.statut !== "annulee" && s.date && new Date(s.date).getTime() <= t).sort((a, b) => b.numero - a.numero);
   return avant[0]?.numero ?? null;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Des lignes de la base à l'entrée de suiteDeSeance (même traduction pour tous les écrans)
+// ---------------------------------------------------------------------------------------------
+type SeanceBase = {
+  id: string;
+  numero: number;
+  date: string | null;
+  statut: "planifiee" | "faite" | "annulee";
+  audio_path: string | null;
+  transcript_statut: string;
+  transcript_formate: string | null;
+  transcript_pdf_path: string | null;
+  transcript_segments: unknown;
+  mots_cles: string[];
+};
+type SerieBase = { publiee_at: string | null; prevenue_at?: string | null; updated_at: string };
+
+export function entreeSuite(seance: SeanceBase, seances: SeanceBase[], retourEnvoyeAt: string | null, serie: SerieBase | null): EntreeSuite {
+  const transcriptPret = seance.transcript_statut === "pret" || Boolean(seance.transcript_formate || seance.transcript_pdf_path || seance.transcript_segments);
+  const suivante = seances.find((s) => s.numero === seance.numero + 1) ?? null;
+  return {
+    seance: { numero: seance.numero, date: seance.date, statut: seance.statut },
+    audioDepose: Boolean(seance.audio_path) || transcriptPret,
+    transcriptPret,
+    motsValides: seance.mots_cles.length > 0,
+    retourEnvoyeAt,
+    pratiques: serie ? { publieeAt: serie.publiee_at, prevenueAt: serie.prevenue_at ?? null, modifieeAt: serie.updated_at } : null,
+    suivante: suivante ? { numero: suivante.numero, date: suivante.date, statut: suivante.statut } : null,
+  };
+}
+
+// Ce qu'elle a écrit avant la séance N, c'est-à-dire depuis la séance N-1 : ses notes sous les exercices
+// des pratiques produites par la séance N-1, et ses notes libres écrites dans cet intervalle.
+// Avant la séance 1 : ses notes libres d'avant toute séance (et celles reprises de Notion).
+export function ecritsAvant<E extends { created_at: string; serie_id: string | null }>(
+  numero: number,
+  seances: (Pick<SeanceCliente, "numero" | "date" | "statut"> & { id: string })[],
+  series: { id: string; seance_id: string | null }[],
+  entrees: E[],
+): E[] {
+  const precedente = seances.find((s) => s.numero === numero - 1) ?? null;
+  const seriesPrecedente = new Set(precedente ? series.filter((x) => x.seance_id === precedente.id).map((x) => x.id) : []);
+  const intervalle = precedente ? precedente.numero : null;
+  return entrees.filter((e) => (e.serie_id ? seriesPrecedente.has(e.serie_id) : intervalleDeNote(e.created_at, seances) === intervalle));
+}

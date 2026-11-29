@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CopierWhatsapp } from "@/components/coach/CopierWhatsapp";
+import { Depliant, FormAction } from "@/components/coach/interactifs";
+import { fixerSeanceSuivante } from "@/lib/actions/suite";
+import { pourInputDateHeure } from "@/lib/dates";
 import { ecartJours, type CleEtape, type Etape, type Suite as EtatSuite } from "@/lib/suite";
 
 // La suite après une séance, en trois tailles, depuis la même source (src/lib/suite.ts) :
@@ -23,6 +26,8 @@ export type ProprietesSuite = {
   mots?: { valides: string[]; proposes: string[] };
   // Étape 5 : la série à marquer « prévenue ».
   serieId?: string | null;
+  // Émilien : la suite se lit, sans les gestes de Cloé (ni texte à copier, ni boutons).
+  lectureSeule?: boolean;
   // Titre au-dessus de la suite entière (« Après la séance » sur la page séance, « Après la séance 7 » sur la fiche).
   titre?: string;
 };
@@ -133,8 +138,8 @@ function LigneFaite({ e, p }: { e: Etape; p: ProprietesSuite }) {
   const tete = (
     <>
       <Coche />
-      <span className={`${titreLigne} flex-1`}>{titre(e, p.prenom)}</span>
-      <span className={`${meta} text-right`}>{precision(e, p)}</span>
+      <span className={`${titreLigne} shrink-0 whitespace-nowrap`}>{titre(e, p.prenom)}</span>
+      <span className={`${meta} line-clamp-2 min-w-0 flex-1 text-right`}>{precision(e, p)}</span>
     </>
   );
   if (!contenu) return <div className={ligne}>{tete}<span className="w-[14px]" /></div>;
@@ -166,7 +171,7 @@ function CarteRetard({ e, p }: { e: Etape; p: ProprietesSuite }) {
 
 // L'étape ouverte : la seule dépliée, avec le seul bouton rouge.
 function CarteOuverte({ e, p }: { e: Etape; p: ProprietesSuite }) {
-  const a = action(e, p);
+  const a = p.lectureSeule ? null : action(e, p);
   const texte = precision(e, p);
   return (
     <div className={`my-2.5 flex flex-col gap-3 rounded-[10px] border-2 bg-carte px-4 pb-[18px] pt-4 ${e.etat === "en_retard" ? "border-rouge" : "border-violet"}`}>
@@ -176,7 +181,7 @@ function CarteOuverte({ e, p }: { e: Etape; p: ProprietesSuite }) {
         {e.etat === "en_retard" ? <EnRetard /> : null}
       </div>
       {texte ? <p className={`${meta} pl-[34px]`}>{texte}</p> : null}
-      {e.cle === "prevenir" ? (
+      {e.cle === "prevenir" && !p.lectureSeule ? (
         <div className="pl-[34px]">
           <CopierWhatsapp texte={texteWhatsapp(p.prenom, p.suite.dateSuivante.date)} serieId={p.serieId ?? null} prenom={p.prenom} />
         </div>
@@ -227,7 +232,7 @@ export function SuiteEntiere(p: ProprietesSuite) {
         if (e.etat === "en_retard" && e.cle === "retour") return <CarteRetard key={e.cle} e={e} p={p} />;
         return <LigneAVenir key={e.cle} e={e} p={p} />;
       })}
-      {suite.toutFait && p.liens?.preparer ? (
+      {suite.toutFait && p.liens?.preparer && !p.lectureSeule ? (
         <Link href={p.liens.preparer} className="bouton-rouge mt-5 inline-flex min-h-[48px] items-center self-start">
           Préparer la séance {suite.dateSuivante.numero}
         </Link>
@@ -294,7 +299,7 @@ export function SuiteReduite(p: ProprietesSuite) {
 // ---------------------------------------------------------------------------------------------
 // La séance suivante, hors file : toujours visible et modifiable, ne bloque aucune étape.
 // ---------------------------------------------------------------------------------------------
-export function CarteSeanceSuivante({ suite, aujourdhui, lienModifier }: { suite: EtatSuite; aujourdhui: string; lienModifier?: string }) {
+export function CarteSeanceSuivante({ suite, aujourdhui, parcoursId }: { suite: EtatSuite; aujourdhui: string; parcoursId?: string }) {
   const { dateSuivante, echeances } = suite;
   const pratiquesFaites = suite.etapes[3].etat === "fait";
   const restant = echeances.pratiques ? ecartJours(aujourdhui, echeances.pratiques) : null;
@@ -305,11 +310,6 @@ export function CarteSeanceSuivante({ suite, aujourdhui, lienModifier }: { suite
         <span className={titreLigne}>
           Séance {dateSuivante.numero} · {dateSuivante.date ? jourLongIso(dateSuivante.date) : "date à fixer"}
         </span>
-        {lienModifier ? (
-          <Link href={lienModifier} className="inline-flex min-h-[44px] items-center text-[14px] text-violet underline underline-offset-[3px]">
-            {dateSuivante.date ? "Modifier" : "Fixer la date"}
-          </Link>
-        ) : null}
       </div>
       {echeances.pratiques && !pratiquesFaites ? (
         <div className="flex items-center justify-between gap-2.5">
@@ -320,6 +320,20 @@ export function CarteSeanceSuivante({ suite, aujourdhui, lienModifier }: { suite
         <div className="flex items-center justify-between gap-2.5">
           <span className={meta}>pratiques envoyées, date toujours à fixer</span>
           <EnRetard />
+        </div>
+      ) : null}
+      {parcoursId ? (
+        <div className="flex flex-wrap">
+          <Depliant classeBouton="inline-flex min-h-[44px] items-center text-[14px] text-violet underline underline-offset-[3px]" libelle={dateSuivante.date ? "Modifier" : "Fixer la date"}>
+            <FormAction action={fixerSeanceSuivante} bouton="Enregistrer">
+              <input type="hidden" name="parcours_id" value={parcoursId} />
+              <input type="hidden" name="numero" value={dateSuivante.numero} />
+              <label className="etiquette">
+                séance {dateSuivante.numero}, date et heure
+                <input type="datetime-local" name="date" defaultValue={dateSuivante.date ? pourInputDateHeure(dateSuivante.date) : ""} className="champ" />
+              </label>
+            </FormAction>
+          </Depliant>
         </div>
       ) : null}
     </div>

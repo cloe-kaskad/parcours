@@ -17,7 +17,7 @@ export type Exercice = { id: string; titre: string; bonus: boolean; description:
 // En aperçu (Cloé, Émilien) : autre retour, autres liens, et la feuille n'enregistre rien.
 export type Apercu = { retour: string; libelleRetour: string; base: string };
 
-type Feuille = { cle: string; surtitre: string; titre: string; pratiqueId?: string; note?: Note; aAborder: boolean };
+export type Feuille = { cle: string; surtitre: string; titre: string; pratiqueId?: string; note?: Note; aAborder: boolean };
 
 const dateNote = (d: string) => (avantOuverture(d) ? null : jourEtMois(d));
 const QUESTION = "Une question pour Cloé avant la séance";
@@ -208,7 +208,7 @@ export function Pratiques({
 }
 
 // Le mot de Cloé, replié au-delà de dix lignes.
-function MotDeCloe({ texte }: { texte: string }) {
+export function MotDeCloe({ texte }: { texte: string }) {
   const [suite, setSuite] = useState(false);
   const long = texte.split("\n").filter((l) => l.trim()).length > 10 || texte.length > 700;
   return (
@@ -226,7 +226,7 @@ function MotDeCloe({ texte }: { texte: string }) {
   );
 }
 
-function NoteEcrite({ note, modifier }: { note: Note; modifier: () => void }) {
+export function NoteEcrite({ note, modifier }: { note: Note; modifier: () => void }) {
   const date = dateNote(note.date);
   return (
     <div className="flex flex-col gap-1.5 rounded-r-[6px] border-l-[3px] border-rose bg-papier px-4 py-3">
@@ -269,7 +269,7 @@ function garderBrouillon(cle: string, texte: string | null) {
 }
 
 // La feuille d'écriture : plein écran sur téléphone, fenêtre centrée sur ordinateur. Échap ferme.
-function FeuilleEcriture({ serieId, feuille, fermer, apercu }: { serieId: string; feuille: Feuille; fermer: () => void; apercu: boolean }) {
+export function FeuilleEcriture({ serieId, feuille, fermer, apercu }: { serieId: string; feuille: Feuille; fermer: () => void; apercu: boolean }) {
   const [texte, setTexte] = useState(() => lireBrouillon(feuille.cle) ?? feuille.note?.contenu ?? "");
   const [aborder, setAborder] = useState(feuille.aAborder);
   const [erreur, setErreur] = useState("");
