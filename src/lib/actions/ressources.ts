@@ -63,6 +63,30 @@ export async function partagerRessource(_prev: Resultat | null, fd: FormData): P
   return { ok: true, message: "Partagée." };
 }
 
+// Étape 4 : une ressource ajoutée aux pratiques d'une séance. Avant l'envoi, elle attend et part avec elles ;
+// après l'envoi, elle est visible tout de suite, sans nouvelle notification.
+export async function ajouterRessourceSeance(_prev: Resultat | null, fd: FormData): Promise<Resultat> {
+  await exigerCoach();
+  const serieId = texte(fd, "serie_id");
+  const ressourceId = texte(fd, "ressource_id");
+  if (!serieId || !ressourceId) return { ok: false, message: "Choisis une ressource." };
+  const supabase = await createClient();
+  const { data: serie } = await supabase.from("pratiques_series").select("parcours_id, seance_id, publiee_at").eq("id", serieId).maybeSingle<{ parcours_id: string; seance_id: string | null; publiee_at: string | null }>();
+  if (!serie) return ECHEC;
+  const { data: deja } = await supabase.from("ressources_affectations").select("id").eq("parcours_id", serie.parcours_id).eq("ressource_id", ressourceId).maybeSingle();
+  if (deja) return { ok: false, message: "Elle l’a déjà dans ses ressources." };
+  const { error } = await supabase.from("ressources_affectations").insert({
+    ressource_id: ressourceId,
+    parcours_id: serie.parcours_id,
+    seance_id: serie.seance_id,
+    pourquoi: String(fd.get("pourquoi") ?? "").trim(),
+    publiee_at: serie.publiee_at ? new Date().toISOString() : null,
+  });
+  if (error) return ECHEC;
+  rafraichir();
+  return { ok: true, message: serie.publiee_at ? "Ajoutée, elle la voit déjà." : "Ajoutée, elle partira avec les pratiques." };
+}
+
 export async function retirerPartage(fd: FormData) {
   await exigerCoach();
   const supabase = await createClient();

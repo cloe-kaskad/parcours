@@ -458,11 +458,11 @@ Règles : une étape de la section 11 à la fois, arrêt pour validation de Clo�
 
 | Ancienne adresse | Devient |
 |---|---|
-| `/espace/pratiques/[id]` (Mes pratiques) | `/espace` (« D'ici là ») si ce sont les pratiques à faire, sinon `/espace/seance/[séance N]` |
-| `/espace/lettre/[id]` | même règle, en une seule redirection |
-| `/espace/carnet` (page carnet) | reste à la même adresse, réduite à l'écran d'écriture ; les notes se lisent par séance |
-| `/espace/ressources` (médiathèque) | reste à la même adresse, devient « Toutes mes ressources » |
-| Chemin tracé, zones « mémoire » et « à lire » de l'accueil | supprimés de l'accueil ; leur contenu va sur `/espace/seance/[id]` |
+| `/espace/pratiques/[id]` (Mes pratiques) | inchangée (correction du 30 novembre : rien n'est supprimé côté cliente) |
+| `/espace/lettre/[id]` | inchangée (correction du 30 novembre) |
+| `/espace/carnet` (page carnet) | inchangée (correction du 30 novembre) |
+| `/espace/ressources` (médiathèque) | inchangée (correction du 30 novembre) |
+| Chemin tracé, zones « mémoire » et « à lire » de l'accueil | gardés (correction du 30 novembre) |
 | `/coach/clientes/[id]/lettre/[lettreId]` | `/coach/clientes/[id]/seances/[seanceId]/pratiques` (étape 4) |
 | `/coach/clientes/[id]/pratiques/[lettreId]` (aperçu) | `/coach/clientes/[id]/seances/[seanceId]/pratiques/apercu` |
 | `/coach/clientes/[id]/seances/[seanceId]/avant` | `/coach/clientes/[id]/seances/[seanceId]/preparer` (« Préparer la séance N ») |
@@ -522,7 +522,19 @@ Inchangées : `/coach` (agenda), `/emilien` (« séances à lire »), `/coach/cl
   - [x] Captures design/captures-refonte/4b-* (compte de test « cloe », séances et texte inventés, effacés ensuite : 0 séance) : haut du dashboard, attente, pratiques reçues (375 et 1280), page séance haut et bas (375) et 1280. Vérifié aussi : « Lire toute la séance », avant la séance 1, aucune erreur de console, aucun débordement. Corrigé après capture : en-tête de la page séance trop large entre 768 et 1024 px
   - Choix : dans l'état d'attente, le bouton « Mes pratiques » des accès directs n'apparaît pas (il n'y a rien à ouvrir) ; les choix 1 à 5 de l'étape 4 n'ont plus d'objet (l'accueil de l'étape 4 est retiré)
   - Build, lint, types et 28 tests passent
-- [ ] 5. Les autres écrans à reprendre (section 6)
+- [x] 5. Les autres écrans à reprendre (section 6), codée le 29 novembre (validation de Cloé : « Oui, étape 5 »)
+  - [x] Agenda : chaque ligne lit la suite partagée (la même fonction que la fiche et la page séance) : l'étape en cours de la dernière séance, son action (« Déposer l'audio », « Valider les trois mots », « Écrire les pratiques », « Reprendre le brouillon », « Prévenir … ») et « pratiques avant le … » ; « en retard » et calendrier en rouge ; la suite s'affiche sur la ligne de la séance suivante, sinon dans « Il reste à faire » (date à fixer) ; « Préparer » quand tout est fait ; « Une chose en retard » compte les clientes en retard. L'ancien calcul à trois points n'est plus utilisé par l'agenda
+  - [x] Préparer la séance N (adresse /avant pour l'instant, renommée à l'étape 6) : titre « Préparer la séance N », puis dans l'ordre : ce qu'elle a écrit (à aborder, reste du carnet), les pratiques, le retour d'Émilien, ma préparation et la version séance ; sur ordinateur, ma préparation passe dans la colonne de droite. « Mode en séance » reste ouvert depuis cet écran. Les autres mentions « Avant la séance » renommées
+  - [x] Écrire les pratiques = étape 4 : « Étape 4 · pratiques pour la séance N », « à envoyer avant le … » (rouge si en retard) ; les ressources dans le même écran (ajoutées avant l'envoi, elles attendent et partent avec les pratiques ; après l'envoi, visibles tout de suite sans nouvelle notification) ; un seul envoi ; sans retour d'Émilien, « Émilien n'a pas encore fait son retour, envoyer quand même ? » ; sur ordinateur, le retour d'Émilien ouvert à côté ; un seul bouton rouge (l'aperçu passe en bouton clair)
+  - [x] Confirmation d'envoi = étape 5 : « Envoyées. [prénom] les voit dans son espace. », exercices et ressources, « Voir comme elle », le texte WhatsApp du brief et « Copier le texte » (pose « prévenue »), « Aucun email ne part », « Retour à la fiche »
+  - [x] Espace d'Émilien : « Séances à lire » (titre, liens de retour, ⌘K), avec « ton retour avant le … » (13 jours avant la séance suivante, ou 12 jours après la séance sans date, via la suite) et le retard en rouge ; il peut coller ou glisser une image ou une capture d'écran dans son texte (rangée dans l'espace « retours », équipe seule), en plus de l'import Word et Google Docs
+  - [x] Mode en séance : inchangé
+  - [x] Créer une cliente : champ « sa séance 1, date et heure (si tu la connais) » ; sans date, elle voit « date à fixer avec Cloé »
+  - [x] ⌘K et sélecteur de cliente : l'étape en cours de chaque cliente en tête (« Écrire les pratiques de Vanessa pour la séance 8 », « Reprendre le brouillon », « Préparer la séance N de … »), « en retard » en rouge ; dans le sélecteur, sous la prochaine séance
+  - [x] Vérifié dans le navigateur (session locale de Cloé, lien à usage unique créé côté serveur, aucun email, déconnectée ensuite) : agenda, sélecteur, Préparer la séance 8 de Vanessa (téléphone et ordinateur) et son brouillon en lecture seule (rien d'envoyé chez Vanessa) ; envoi testé sur le compte de test (ressource ajoutée, confirmation sans retour d'Émilien, étape 5, ressource publiée avec les pratiques en base), puis effacé (compte de test : 0 séance). Aucune erreur de console
+  - Pas vu dans le navigateur : l'écran d'Émilien (ouvrir une session à son nom a été refusé par les garde-fous) ; il est vérifié par les types et le build, à regarder par Émilien ou Cloé
+  - Captures : 5-etape5-375.png (compte de test) va dans le dépôt ; 5-agenda-375, 5-selecteur-375 et 5-preparer-1280 montrent de vraies clientes et restent sur le Mac
+  - Build, lint, types et 28 tests passent
 - [ ] 6. Suppressions et redirections (section 7)
 
 ### Section 10 : ne pas construire sans accord

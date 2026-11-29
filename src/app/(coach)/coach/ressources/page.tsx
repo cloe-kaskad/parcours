@@ -67,7 +67,7 @@ export default async function Bibliotheque() {
 
   return (
     <PageCoach>
-      <Barre retour={estCoach ? { href: "/coach", libelle: "Agenda" } : { href: "/emilien", libelle: "À lire" }} />
+      <Barre retour={estCoach ? { href: "/coach", libelle: "Agenda" } : { href: "/emilien", libelle: "Séances à lire" }} />
       <Colonne className="max-w-5xl pt-[30px]">
         <div className="flex flex-col gap-2">
           <h1 className="t-page-violet text-violet">bibliothèque</h1>

@@ -4,7 +4,9 @@ import { Barre } from "@/components/coach/Entete";
 import { exigerEquipe } from "@/lib/auth";
 import { chargerALire } from "@/lib/db/coach";
 
-export const metadata = { title: "À lire" };
+export const metadata = { title: "Séances à lire" };
+
+const jourLong = (jour: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(new Date(`${jour}T12:00:00Z`));
 
 const NOMBRES = ["", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix"];
 
@@ -29,16 +31,17 @@ export default async function ALire() {
         </div>
         {n ? (
           <section className="flex flex-col pt-[30px]">
-            <h2 className="pb-2.5 font-titre text-[22px] font-semibold tracking-[-0.02em] text-rouge">À lire</h2>
+            <h2 className="pb-2.5 font-titre text-[22px] font-semibold tracking-[-0.02em] text-violet">Séances à lire</h2>
             {aLire.map((l) => (
               <LigneSeance
                 key={l.seance.id}
                 href={`/emilien/seances/${l.seance.id}`}
                 date={l.seance.date}
+                retardee={l.retard}
                 prenom={l.prenom}
                 numero={l.seance.numero}
-                libelle={[dureeTexte(l.seance.audio_duree_sec) && `audio ${dureeTexte(l.seance.audio_duree_sec)}`, "transcript prêt"].filter(Boolean).join(" · ")}
-                droite={<span className="t-action shrink-0 text-[14px] text-rouge">Lire et écouter →</span>}
+                libelle={[l.echeance ? `${l.retard ? "en retard · retour attendu le" : "ton retour avant le"} ${jourLong(l.echeance)}` : null, dureeTexte(l.seance.audio_duree_sec) && `audio ${dureeTexte(l.seance.audio_duree_sec)}`].filter(Boolean).join(" · ")}
+                droite={<span className="t-action shrink-0 text-[14px] text-violet">Lire et écouter →</span>}
               />
             ))}
           </section>

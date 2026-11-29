@@ -561,7 +561,7 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
 
   return (
     <PageCoach>
-      <Barre retour={estCoach ? { href: "/coach", libelle: "Agenda" } : { href: "/emilien", libelle: "À lire" }} cliente={p} />
+      <Barre retour={estCoach ? { href: "/coach", libelle: "Agenda" } : { href: "/emilien", libelle: "Séances à lire" }} cliente={p} />
       {entete}
       <div className="mx-auto w-full max-w-[1200px] px-[22px] pb-16 pt-[22px] lg:px-20 lg:pt-[34px]">
         {onglet === "maintenant" ? <div className="lg:max-w-[720px]">{maintenantVue()}</div> : onglet === "avant" ? <div className="lg:max-w-[720px]">{avantVue}</div> : elleVue}

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigerCoach, texte } from "@/lib/auth";
 import { identifiantDrive } from "@/lib/couvertures";
+import { depuisInputDateHeure } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 
@@ -35,15 +36,22 @@ export async function creerCliente(_prev: Resultat | null, fd: FormData): Promis
   await service.from("profiles").update({ prenom, nom, role: "cliente" }).eq("id", clienteId);
   const { data: programme } = await service.from("programmes").select("id").eq("slug", "bi").single();
   const drive = texte(fd, "drive");
-  const { error: errParcours } = await service.from("parcours").insert({
-    cliente_id: clienteId,
-    programme_id: programme!.id,
-    intention: texte(fd, "intention"),
-    couverture_path: texte(fd, "couverture") || null,
-    drive_folder_id: identifiantDrive(drive),
-    drive_folder_nom: drive ? texte(fd, "drive_nom") || null : null,
-  });
+  const { data: parcours, error: errParcours } = await service
+    .from("parcours")
+    .insert({
+      cliente_id: clienteId,
+      programme_id: programme!.id,
+      intention: texte(fd, "intention"),
+      couverture_path: texte(fd, "couverture") || null,
+      drive_folder_id: identifiantDrive(drive),
+      drive_folder_nom: drive ? texte(fd, "drive_nom") || null : null,
+    })
+    .select("id")
+    .single<{ id: string }>();
   if (errParcours) return { ok: false, message: "Le compte existe, mais son parcours n’a pas pu être créé." };
+  // Avant la séance 1 : sa date, si Cloé la connaît déjà. La cliente la voit en arrivant ; sinon « date à fixer avec Cloé ».
+  const premiere = depuisInputDateHeure(texte(fd, "date_premiere"));
+  if (premiere) await service.from("seances").insert({ parcours_id: parcours.id, numero: 1, date: premiere, statut: "planifiee" });
   rafraichir();
   redirect(`/coach/clientes/${clienteId}`);
 }

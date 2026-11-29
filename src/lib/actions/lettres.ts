@@ -67,14 +67,17 @@ export async function enregistrerLettre(id: string, titre: string, contenu: stri
   return { ok: true };
 }
 
-// La lettre devient visible. Aucun email : Cloé prévient sur WhatsApp.
+// Les pratiques et leurs ressources deviennent visibles. Aucun email : Cloé prévient sur WhatsApp (étape 5).
 export async function envoyerLettre(id: string, titre: string, contenu: string): Promise<Resultat> {
   await exigerCoach();
   if (!contenu.trim()) return { ok: false, message: "Les pratiques sont vides." };
   const supabase = await createClient();
-  const { error } = await supabase.from("pratiques_series").update({ titre: titre.trim(), contenu, publiee_at: new Date().toISOString() }).eq("id", id);
+  const maintenant = new Date().toISOString();
+  const { data: serie, error } = await supabase.from("pratiques_series").update({ titre: titre.trim(), contenu, publiee_at: maintenant }).eq("id", id).select("parcours_id, seance_id").single<{ parcours_id: string; seance_id: string | null }>();
   if (error) return { ok: false, message: "Les pratiques n’ont pas été envoyées." };
   await synchroniserExercices(id, contenu);
+  // Un seul envoi (étape 4) : les ressources préparées pour cette séance partent avec les pratiques.
+  if (serie.seance_id) await supabase.from("ressources_affectations").update({ publiee_at: maintenant }).eq("parcours_id", serie.parcours_id).eq("seance_id", serie.seance_id).is("publiee_at", null);
   rafraichir();
   return { ok: true };
 }

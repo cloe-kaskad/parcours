@@ -1,34 +1,47 @@
 import "server-only";
 import { cache } from "react";
-import { etatSeance, transcriptPret } from "@/lib/agenda";
+import { transcriptPret } from "@/lib/agenda";
 import { avantOuverture } from "@/lib/dates";
+import { entreeSuite, suiteDeSeance } from "@/lib/suite";
 // Le lien d'un fichier privé, signé seulement à l'ouverture (/api/fichier) : aucun appel réseau ici.
 const lien = (espace: string, chemin: string) => `/api/fichier?b=${espace}&p=${encodeURIComponent(chemin)}`;
 import { createClient } from "@/lib/supabase/server";
 import { avecEquipe, avecEquipeUne } from "@/lib/db/equipe";
 import type { Echange, Epingle, SeanceResume, JournalEntree, Meteo, NoteEquipe, Parcours, Pratique, PratiquesSerie, Profile, Ressource, RessourceAffectation, RessourceSuivi, Retour, Seance, SeancePreparation } from "@/lib/supabase/types";
 
+type SerieSuite = { id: string; seance_id: string | null; publiee_at: string | null; prevenue_at: string | null; updated_at: string };
+
 export type NoteEmilien = { id: string; cliente_id: string; seance_id?: string | null; titre: string; fichier_path: string; deposee_at: string };
 
 // L'agenda : toutes les séances des clientes actives, avec leurs trois points.
 // Une seule fois par page (l'agenda et le sélecteur de l'en-tête s'en servent tous deux).
 // Seulement les colonnes utiles : sans les transcripts, la lecture passe de 1,3 Mo à 8 Ko.
-const COLONNES_AGENDA = "id, parcours_id, numero, date, statut, transcript_statut, transcript_pdf_path, emilien_notifie_at, envoye_emilien_at, mots_cles";
+const COLONNES_AGENDA = "id, parcours_id, numero, date, statut, audio_path, transcript_statut, transcript_pdf_path, emilien_notifie_at, envoye_emilien_at, mots_cles";
 export const chargerAgenda = cache(async () => {
   const supabase = await createClient();
-  const [{ data: clientes }, { data: parcours }, { data: seances }, { data: lettres }, { data: nonVus }] = await Promise.all([
+  const [{ data: clientes }, { data: parcours }, { data: seances }, { data: lettres }, { data: nonVus }, { data: retours }] = await Promise.all([
     supabase.from("profiles").select("*").eq("role", "cliente").eq("actif", true).order("prenom").returns<Profile[]>(),
     supabase.from("parcours").select("*").returns<Parcours[]>(),
     supabase.from("seances").select(COLONNES_AGENDA).order("date", { ascending: true }).returns<Seance[]>(),
-    supabase.from("pratiques_series").select("seance_id").not("publiee_at", "is", null).returns<{ seance_id: string | null }[]>(),
+    supabase.from("pratiques_series").select("id, seance_id, publiee_at, prevenue_at, updated_at").returns<SerieSuite[]>(),
     supabase.from("journal").select("cliente_id, date").is("vu_par_coach_at", null).returns<{ cliente_id: string; date: string }[]>(),
+    supabase.from("retours").select("seance_id, envoye_at").not("envoye_at", "is", null).returns<{ seance_id: string; envoye_at: string }[]>(),
   ]);
-  const envoyees = new Set((lettres ?? []).map((l) => l.seance_id));
+  const maintenant = new Date();
+  // La suite de chaque séance vécue (docs/REFONTE-PAR-SEANCE.md, section 4) : la même fonction que partout.
+  const serieDe = (seanceId: string) => {
+    const siennes = (lettres ?? []).filter((l) => l.seance_id === seanceId);
+    return siennes.find((l) => l.publiee_at) ?? siennes.sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0] ?? null;
+  };
   const lignes = (seances ?? []).flatMap((seance) => {
     const p = parcours?.find((x) => x.id === seance.parcours_id);
     const cliente = p && clientes?.find((c) => c.id === p.cliente_id);
     if (!p || !cliente) return [];
-    return [{ seance, cliente, pause: p.statut !== "actif", etat: etatSeance(seance, envoyees.has(seance.id)) }];
+    const siennes = (seances ?? []).filter((x) => x.parcours_id === seance.parcours_id);
+    const serie = seance.statut === "faite" ? serieDe(seance.id) : null;
+    const retour = (retours ?? []).find((r) => r.seance_id === seance.id)?.envoye_at ?? null;
+    const suite = seance.statut === "faite" ? suiteDeSeance(entreeSuite({ ...seance, transcript_formate: null, transcript_segments: null }, siennes, retour, serie), maintenant) : null;
+    return [{ seance, cliente, pause: p.statut !== "actif", suite, serie }];
   });
   const choix = (clientes ?? []).flatMap((c) => {
     const p = parcours?.find((x) => x.cliente_id === c.id);
@@ -37,9 +50,10 @@ export const chargerAgenda = cache(async () => {
   return { lignes, choix, aEcrit: derniereEcriture(nonVus ?? []) };
 });
 
-// Le sélecteur de cliente de l'en-tête : une ligne par cliente, avec ce qui la concerne
-// (retards, prochaine séance, pause) et la marque « a écrit » pour Cloé.
-export type ChoixCliente = { id: string; prenom: string; retards: number; prochaine: { id: string; numero: number; date: string } | null; pause: boolean; aEcrit: string | null };
+// Le sélecteur de cliente de l'en-tête : une ligne par cliente, avec son étape en cours
+// (la suite de sa dernière séance), sa prochaine séance, la pause et la marque « a écrit » pour Cloé.
+export type EtapeCliente = { libelle: string; phrase: string; href: string; retard: boolean };
+export type ChoixCliente = { id: string; prenom: string; retards: number; prochaine: { id: string; numero: number; date: string } | null; pause: boolean; aEcrit: string | null; etape: EtapeCliente | null };
 
 export const chargerSelecteur = cache(async (estCoach: boolean): Promise<ChoixCliente[]> => {
   const supabase = await createClient();
@@ -49,16 +63,51 @@ export const chargerSelecteur = cache(async (estCoach: boolean): Promise<ChoixCl
   return (clientes ?? []).map((c) => {
     const siennes = lignes.filter((l) => l.cliente.id === c.id);
     const prochaine = siennes.find((l) => l.seance.statut === "planifiee" && l.seance.date && l.seance.date >= maintenant)?.seance ?? null;
+    const courante = siennes.filter((l) => l.seance.statut === "faite").sort((a, b) => b.seance.numero - a.seance.numero)[0] ?? null;
     return {
       id: c.id,
       prenom: c.prenom,
-      retards: siennes.filter((l) => l.seance.statut === "faite" && l.etat.retard && !l.pause).length,
+      retards: courante?.suite?.retard && !courante.pause ? 1 : 0,
       prochaine: prochaine?.date ? { id: prochaine.id, numero: prochaine.numero, date: prochaine.date } : null,
       pause: siennes.length > 0 && siennes.every((l) => l.pause),
       aEcrit: estCoach ? (aEcrit.get(c.id) ?? null) : null,
+      etape: etapeEnCours(c, courante, prochaine, estCoach),
     };
   });
 });
+
+// L'étape en cours d'une cliente, pour le sélecteur et ⌘K : la même suite que l'agenda.
+function etapeEnCours(
+  c: { id: string; prenom: string },
+  courante: Awaited<ReturnType<typeof chargerAgenda>>["lignes"][number] | null,
+  prochaine: { id: string; numero: number } | null,
+  estCoach: boolean,
+): EtapeCliente | null {
+  const p = c.prenom;
+  const ouverte = courante?.suite && !courante.suite.toutFait ? courante.suite.ouverte : null;
+  if (!courante || !ouverte) {
+    return estCoach && prochaine ? { libelle: `Préparer la séance ${prochaine.numero}`, phrase: `Préparer la séance ${prochaine.numero} de ${p}`, href: `/coach/clientes/${c.id}/seances/${prochaine.id}/avant`, retard: false } : null;
+  }
+  const n = courante.seance.numero;
+  const seance = estCoach ? `/coach/clientes/${c.id}/seances/${courante.seance.id}` : `/emilien/seances/${courante.seance.id}`;
+  const retard = ouverte.etat === "en_retard";
+  if (!estCoach) return ouverte.cle === "retour" ? { libelle: "Écrire mon retour", phrase: `Écrire mon retour sur la séance ${n} de ${p}`, href: seance, retard } : null;
+  const brouillon = courante.serie && !courante.serie.publiee_at ? courante.serie : null;
+  switch (ouverte.cle) {
+    case "audio":
+      return { libelle: "Déposer l’audio", phrase: `Déposer l’audio de la séance ${n} de ${p}`, href: `${seance}#audio`, retard };
+    case "mots":
+      return { libelle: "Valider les trois mots", phrase: `Valider les trois mots de la séance ${n} de ${p}`, href: seance, retard };
+    case "retour":
+      return { libelle: "on attend Émilien", phrase: `Séance ${n} de ${p} : on attend Émilien`, href: seance, retard };
+    case "pratiques":
+      return brouillon
+        ? { libelle: "Reprendre le brouillon", phrase: `Reprendre le brouillon de ${p} pour la séance ${n + 1}`, href: `/coach/clientes/${c.id}/lettre/${brouillon.id}`, retard }
+        : { libelle: "Écrire les pratiques", phrase: `Écrire les pratiques de ${p} pour la séance ${n + 1}`, href: seance, retard };
+    case "prevenir":
+      return { libelle: `Prévenir ${p}`, phrase: `Prévenir ${p} : ses pratiques pour la séance ${n + 1}`, href: seance, retard };
+  }
+}
 
 // Pour chaque cliente, la date de son dernier texte que Cloé n'a pas encore vu.
 function derniereEcriture(nonVus: { cliente_id: string; date: string }[]) {
@@ -235,16 +284,20 @@ export async function chargerBibliotheque() {
 export async function chargerALire(auteurId: string) {
   const supabase = await createClient();
   const [{ data: seances }, { data: retours }, { data: parcours }, { data: clientes }] = await Promise.all([
-    supabase.from("seances").select("*").eq("statut", "faite").order("date", { ascending: true }).returns<Seance[]>(),
+    supabase.from("seances").select("*").order("date", { ascending: true }).returns<Seance[]>(),
     supabase.from("retours").select("seance_id").eq("auteur_id", auteurId).not("envoye_at", "is", null).returns<{ seance_id: string }[]>(),
     supabase.from("parcours").select("id, cliente_id").returns<Pick<Parcours, "id" | "cliente_id">[]>(),
     supabase.from("profiles").select("id, prenom").eq("role", "cliente").eq("actif", true).returns<Pick<Profile, "id" | "prenom">[]>(),
   ]);
   const envoyes = new Set((retours ?? []).map((r) => r.seance_id));
-  const lignes = (seances ?? []).filter(transcriptPret).flatMap((seance) => {
+  const maintenant = new Date();
+  const lignes = (seances ?? []).filter((s) => s.statut === "faite" && transcriptPret(s)).flatMap((seance) => {
     const clienteId = parcours?.find((p) => p.id === seance.parcours_id)?.cliente_id;
     const prenom = clientes?.find((c) => c.id === clienteId)?.prenom;
-    return prenom ? [{ seance, prenom, envoye: envoyes.has(seance.id) }] : [];
+    // L'échéance de son retour vient de la suite (13 jours avant la séance suivante, ou 12 jours après sans date).
+    const siennes = (seances ?? []).filter((x) => x.parcours_id === seance.parcours_id);
+    const etape = suiteDeSeance(entreeSuite(seance, siennes, envoyes.has(seance.id) ? seance.date : null, null), maintenant).etapes.find((e) => e.cle === "retour")!;
+    return prenom ? [{ seance, prenom, envoye: envoyes.has(seance.id), echeance: etape.echeance, retard: etape.etat === "en_retard" }] : [];
   });
   const recente = (s: Seance) => Boolean(s.date) && !avantOuverture(s.date);
   return { aLire: lignes.filter((l) => !l.envoye && recente(l.seance)), traitees: lignes.filter((l) => l.envoye || !recente(l.seance)).reverse() };

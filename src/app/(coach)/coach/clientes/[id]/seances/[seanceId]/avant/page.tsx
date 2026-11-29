@@ -25,7 +25,7 @@ import { lireLettre } from "@/lib/lettre";
 import { texteRetour, texteStructure } from "@/lib/retour";
 import { extrait, minutesDeLecture, titrePropre } from "@/lib/textes";
 
-export const metadata = { title: "Avant la séance" };
+export const metadata = { title: "Préparer la séance" };
 
 const SUIVIS = { a_voir: "pas ouvert", commence: "commencé", termine: "terminé" };
 const dateReelle = (d: string | null) => (d && !avantOuverture(d) ? jourEtMois(d) : null);
@@ -81,7 +81,8 @@ export default async function AvantLaSeance({ params }: PageProps<"/coach/client
   const exercicesEcrits = exercices.filter((e) => carnet.sousExercice(e.id).length > 0).length;
   const motsPrecedente = precedente ? (precedente.mots_cles.length ? precedente.mots_cles : precedente.mots_proposes) : [];
   const depuis = precedente?.date && !avantOuverture(precedente.date) ? jourEtMoisCourt(precedente.date) : null;
-  const o = estCoach ? 1 : 0;
+  // Ma préparation vient en dernier (section 6) : sur ordinateur, la colonne de droite.
+  const o = 0;
   // Les compléments, tous ensemble.
   const seanceLettre = lettre?.seance_id ?? precedente?.id ?? null;
   const [audios, resumes, toutesEpingles, echangesLettre] = await Promise.all([audiosDe(d.carnet), precedente ? resumesDe([precedente.id]) : Promise.resolve(new Map()), epinglesDe(d.parcours.id), seanceLettre ? echangesDe([seanceLettre]) : Promise.resolve([])]);
@@ -186,12 +187,13 @@ export default async function AvantLaSeance({ params }: PageProps<"/coach/client
   }
   const aTexte = (cle: string) => textes.some((t) => t.cle === cle);
 
+  // Dans l'ordre du brief (section 6) : ce qu'elle a écrit, les pratiques envoyées, le retour d'Émilien, ma préparation.
   const sections = [
-    ...(estCoach ? [{ id: "prepa", libelle: "Prépa" }] : []),
     { id: "aborder", libelle: carnet.aAborder.length ? `Aborder · ${carnet.aAborder.length}` : "Aborder" },
+    { id: "carnet", libelle: "Carnet" },
     ...(lettre ? [{ id: "lettre", libelle: exercicesEcrits ? `Pratiques · ${exercicesEcrits}` : "Pratiques" }] : []),
     ...(precedente ? [{ id: "emilien", libelle: "Émilien" }] : []),
-    { id: "carnet", libelle: "Carnet" },
+    ...(estCoach ? [{ id: "prepa", libelle: "Prépa" }] : []),
     ...(precedente ? [{ id: "transcript", libelle: "Transcript" }] : []),
   ];
 
@@ -205,41 +207,19 @@ export default async function AvantLaSeance({ params }: PageProps<"/coach/client
 
   return (
     <PageCoach>
-      <Barre retour={{ href: estCoach ? "/coach" : "/emilien", libelle: estCoach ? "Agenda" : "À lire" }} cliente={p} />
+      <Barre retour={{ href: estCoach ? "/coach" : "/emilien", libelle: estCoach ? "Agenda" : "Séances à lire" }} cliente={p} />
       <Sections sections={sections} className="lg:hidden" />
       <Liseuse textes={textes} epingle={{ parcoursId: d.parcours.id, seanceId: seance.id }}>
         <div className="mx-auto w-full max-w-3xl px-[22px] pb-16 pt-[22px] lg:max-w-[1180px] lg:px-10 lg:pt-9">
-          <div className="grille-avant" style={{ "--colonnes": estCoach ? "380px repeat(12, minmax(0, 1fr))" : "repeat(12, minmax(0, 1fr))" } as React.CSSProperties}>
+          <div className="grille-avant" style={{ "--colonnes": estCoach ? "repeat(12, minmax(0, 1fr)) 380px" : "repeat(12, minmax(0, 1fr))" } as React.CSSProperties}>
             <header className="flex items-center gap-3.5" style={pleineLargeur}>
               {seance.date ? <Calendrier date={seance.date} surPapier retard /> : null}
               <div className="flex flex-col gap-1">
-                <h1 className="m-0 font-titre text-[28px] font-semibold leading-none tracking-[-0.03em] text-violet lg:text-[44px]">
-                  {p} · séance {seance.numero}
-                </h1>
-                <p className="m-0 text-[14px] text-violet/85">{seance.date ? [jourEtHeure(seance.date), dansCombien(seance.date)].filter(Boolean).join(" · ") : "pas encore datée"}</p>
+                <h1 className="m-0 font-titre text-[28px] font-semibold leading-none tracking-[-0.03em] text-violet lg:text-[44px]">Préparer la séance {seance.numero}</h1>
+                <p className="m-0 text-[14px] text-violet/85">{[p, seance.date ? jourEtHeure(seance.date) : "pas encore datée", seance.date ? dansCombien(seance.date) : null].filter(Boolean).join(" · ")}</p>
               </div>
             </header>
             {actions("hidden lg:flex")}
-
-            {estCoach ? (
-              <section id="prepa" className="ancre carte carte-papier lg:sticky lg:top-5" style={place(0, [1, 2], "2 / 6")}>
-                <div aria-hidden className="h-1 bg-rouge" />
-                <div className="px-[18px] pb-5 pt-4">
-                  <Preparation seanceId={seance.id} initial={preparation} date={preparationModifiee ? jourEtMois(preparationModifiee) : null} />
-                  {preparation.trim() ? (
-                    <div className="pt-4">
-                      <VersionSeance
-                        seanceId={seance.id}
-                        modifier={`/coach/clientes/${id}/seances/${seance.id}/version-seance`}
-                        etat={etatVersion}
-                        date={version?.version_seance_at ? jourEtMois(version.version_seance_at) : null}
-                        sections={version?.version_seance?.length ?? 0}
-                      />
-                    </div>
-                  ) : null}
-                </div>
-              </section>
-            ) : null}
 
             <section id="aborder" className="ancre flex flex-col gap-2.5" style={place(o, [1, 13], "2")}>
               {carnet.aAborder.length ? (
@@ -273,6 +253,23 @@ export default async function AvantLaSeance({ params }: PageProps<"/coach/client
                   ))}
                 </div>
               ) : null}
+            </section>
+
+            <section id="carnet" className="ancre demi carte gap-1 bg-rose px-4 pb-3 pt-3.5 text-violet-nuit" style={place(o, [5, 8], "5")}>
+              <h2 className="surtitre m-0">Le reste du carnet</h2>
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-titre text-[52px] font-semibold leading-[0.9] tracking-[-0.03em]">{carnet.reste.length}</span>
+                <span className="text-[14px] leading-[1.4]">
+                  {carnet.reste.length > 1 ? "entrées" : "entrée"}
+                  {depuis ? ` depuis le ${depuis}` : ""}
+                  {carnet.reste[0] ? (
+                    <>
+                      <br />« {extrait(carnet.reste[0].contenu, 40)} »
+                    </>
+                  ) : null}
+                </span>
+              </div>
+              {aTexte("carnet") ? <OuvrirLecture cle="carnet">Lire →</OuvrirLecture> : null}
             </section>
 
             {lettre ? (
@@ -358,6 +355,26 @@ export default async function AvantLaSeance({ params }: PageProps<"/coach/client
               </section>
             ) : null}
 
+            {estCoach ? (
+              <section id="prepa" className="ancre carte carte-papier lg:sticky lg:top-5" style={place(0, [13, 14], "2 / 6")}>
+                <div aria-hidden className="h-1 bg-rouge" />
+                <div className="px-[18px] pb-5 pt-4">
+                  <Preparation seanceId={seance.id} initial={preparation} date={preparationModifiee ? jourEtMois(preparationModifiee) : null} />
+                  {preparation.trim() ? (
+                    <div className="pt-4">
+                      <VersionSeance
+                        seanceId={seance.id}
+                        modifier={`/coach/clientes/${id}/seances/${seance.id}/version-seance`}
+                        etat={etatVersion}
+                        date={version?.version_seance_at ? jourEtMois(version.version_seance_at) : null}
+                        sections={version?.version_seance?.length ?? 0}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
+
             <section className="demi carte carte-papier gap-3 px-4 pb-4 pt-3.5" style={place(o, [1, 5], "5")}>
               <h2 className="surtitre m-0 text-violet">Ses météos</h2>
               {meteos.length ? (
@@ -372,23 +389,6 @@ export default async function AvantLaSeance({ params }: PageProps<"/coach/client
               ) : (
                 <Vide>Aucune météo.</Vide>
               )}
-            </section>
-
-            <section id="carnet" className="ancre demi carte gap-1 bg-rose px-4 pb-3 pt-3.5 text-violet-nuit" style={place(o, [5, 8], "5")}>
-              <h2 className="surtitre m-0">Le reste du carnet</h2>
-              <div className="flex items-baseline gap-2.5">
-                <span className="font-titre text-[52px] font-semibold leading-[0.9] tracking-[-0.03em]">{carnet.reste.length}</span>
-                <span className="text-[14px] leading-[1.4]">
-                  {carnet.reste.length > 1 ? "entrées" : "entrée"}
-                  {depuis ? ` depuis le ${depuis}` : ""}
-                  {carnet.reste[0] ? (
-                    <>
-                      <br />« {extrait(carnet.reste[0].contenu, 40)} »
-                    </>
-                  ) : null}
-                </span>
-              </div>
-              {aTexte("carnet") ? <OuvrirLecture cle="carnet">Lire →</OuvrirLecture> : null}
             </section>
 
             <section className="carte carte-papier gap-3 px-4 pb-4 pt-3.5" style={place(o, [8, 13], "5")}>

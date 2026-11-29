@@ -14,7 +14,7 @@ export async function Barre({ retour, droite, cliente }: { retour?: { href: stri
   const profil = await getProfil();
   const estCoach = profil?.role === "coach";
   const choix = await chargerSelecteur(estCoach);
-  const accueil = estCoach ? { href: "/coach", libelle: "Agenda" } : { href: "/emilien", libelle: "À lire" };
+  const accueil = estCoach ? { href: "/coach", libelle: "Agenda" } : { href: "/emilien", libelle: "Séances à lire" };
   const selecteur = <SelecteurClientes libelle={cliente ?? "Clientes"} choix={choix} estCoach={estCoach} />;
   return (
     <header className="bg-violet text-creme">

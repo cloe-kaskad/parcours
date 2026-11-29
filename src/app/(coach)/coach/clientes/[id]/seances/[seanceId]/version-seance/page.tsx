@@ -28,7 +28,7 @@ export default async function PageVersionSeance({ params }: PageProps<"/coach/cl
     <PageCoach>
       <div className="flex min-h-[52px] items-center justify-between gap-3 border-b border-carte-filet px-[22px] lg:px-10">
         <Link href={avant} className="t-action inline-flex min-h-[44px] items-center text-[14px] text-violet">
-          ← Avant la séance
+          ← Préparer la séance
         </Link>
         <Link href={`/coach/clientes/${id}/seances/${seanceId}/en-seance`} className="t-action inline-flex min-h-[44px] items-center text-[14px] text-rouge">
           Mode en séance
@@ -40,7 +40,7 @@ export default async function PageVersionSeance({ params }: PageProps<"/coach/cl
             Version séance · {d.cliente.prenom} · séance {d.seance.numero}
           </h1>
           <p className="m-0 text-[15px] leading-[1.5] text-violet/85">Toi seule. Mêmes sections que la préparation, dans le même ordre ; la préparation n’est pas modifiée.</p>
-          {change ? <p className="m-0 rounded-[8px] border border-rouge/40 bg-white px-4 py-2.5 text-[15px] text-violet">La préparation a changé depuis cette version : reproposer depuis « Avant la séance » ?</p> : null}
+          {change ? <p className="m-0 rounded-[8px] border border-rouge/40 bg-white px-4 py-2.5 text-[15px] text-violet">La préparation a changé depuis cette version : reproposer depuis « Préparer la séance » ?</p> : null}
         </header>
         <EditeurVersionSeance seanceId={seanceId} initiales={version} source={source.map((s) => preparationLisible(versMarkdown(s.blocs)))} />
       </div>

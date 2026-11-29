@@ -33,6 +33,10 @@ export default async function NouvelleCliente() {
               <input name="email" type="email" required className="champ" />
             </label>
             <label className="etiquette">
+              sa séance 1, date et heure (si tu la connais)
+              <input name="date_premiere" type="datetime-local" className="champ" />
+            </label>
+            <label className="etiquette">
               l’intention du parcours, dans ta voix
               <textarea name="intention" className="champ-zone min-h-[120px]" />
             </label>

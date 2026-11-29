@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { enregistrerRetour, envoyerRetour, importerDocument, importerGoogleDoc } from "@/lib/actions/retours";
 import { createClient } from "@/lib/supabase/client";
 import { TexteLecture } from "@/components/coach/TexteLecture";
 
+// Le même lien que les images importées d'un document (src/lib/retour-document.ts).
+const lienImage = (chemin: string) => `/api/fichier?b=retours&p=${encodeURIComponent(chemin)}`;
 const TYPE_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 type Conversion = Awaited<ReturnType<typeof importerDocument>>;
 
@@ -76,6 +78,26 @@ export function MonRetour({ seanceId, prenom, initial, urlInitiale, motInitial, 
   const [message, setMessage] = useState("");
   const [enCours, demarrer] = useTransition();
   const saisie = { seanceId, contenu, url, mot };
+  const zone = useRef<HTMLTextAreaElement>(null);
+
+  // Une image collée ou glissée va dans l'espace « retours » (équipe seule), puis son lien s'insère au curseur.
+  const ajouterImages = (images: File[]) => {
+    const curseur = zone.current?.selectionStart ?? contenu.length;
+    setMessage(images.length > 1 ? "Ajout des images…" : "Ajout de l’image…");
+    demarrer(async () => {
+      const liens: string[] = [];
+      for (const f of images) {
+        const ext = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp" }[f.type];
+        if (!ext) continue;
+        const chemin = `images/${seanceId}/colle-${Date.now()}-${liens.length + 1}.${ext}`;
+        const { error } = await createClient().storage.from("retours").upload(chemin, f, { contentType: f.type });
+        if (!error) liens.push(`![](${lienImage(chemin)})`);
+      }
+      if (!liens.length) return setMessage("L’image n’a pas pu être ajoutée (PNG, JPEG, GIF ou WebP). Réessaie.");
+      setContenu((c) => `${c.slice(0, curseur)}\n\n${liens.join("\n\n")}\n\n${c.slice(curseur)}`);
+      setMessage(liens.length < images.length ? "Une image n’a pas pu être ajoutée." : "");
+    });
+  };
 
   return (
     <section className="flex flex-col gap-3.5">
@@ -83,8 +105,28 @@ export function MonRetour({ seanceId, prenom, initial, urlInitiale, motInitial, 
         <h2 className="font-titre text-[26px] font-semibold tracking-[-0.02em] text-violet">Mon retour</h2>
         <span className="font-italique text-[14px] italic text-violet/80">invisible pour {prenom}</span>
       </div>
-      <textarea aria-label="Mon retour" value={contenu} readOnly={!edition} onChange={(e) => setContenu(e.target.value)} className="champ-zone min-h-[200px] resize-y" />
-      <p className="text-[14px] text-violet/70">Markdown accepté. Modifiable après envoi.</p>
+      <textarea
+        ref={zone}
+        aria-label="Mon retour"
+        value={contenu}
+        readOnly={!edition}
+        onChange={(e) => setContenu(e.target.value)}
+        onPaste={(e) => {
+          const images = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
+          if (!edition || !images.length) return;
+          e.preventDefault();
+          ajouterImages(images);
+        }}
+        onDragOver={(e) => (edition && [...e.dataTransfer.items].some((i) => i.type.startsWith("image/")) ? e.preventDefault() : undefined)}
+        onDrop={(e) => {
+          const images = [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"));
+          if (!edition || !images.length) return;
+          e.preventDefault();
+          ajouterImages(images);
+        }}
+        className="champ-zone min-h-[200px] resize-y"
+      />
+      <p className="text-[14px] text-violet/70">Markdown accepté. Colle ou glisse une image, une capture d’écran : elle se range dans ton texte. Modifiable après envoi.</p>
       {contenu.includes("](/api/fichier") ? (
         <details open className="rounded-[14px] bg-white px-4 py-3.5">
           <summary className="inline-flex min-h-[44px] cursor-pointer items-center font-titre text-[14px] font-semibold text-violet underline underline-offset-[3px]">Aperçu, avec les images</summary>

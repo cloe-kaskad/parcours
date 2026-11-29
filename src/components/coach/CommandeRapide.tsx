@@ -33,12 +33,14 @@ export function CommandeRapide({ choix, estCoach }: { choix: ChoixCliente[]; est
   const options = useMemo(() => {
     const toutes: { libelle: string; href: string; cle: string }[] = [];
     for (const c of choix) {
-      toutes.push({ libelle: `${c.prenom} · fiche`, href: `/coach/clientes/${c.id}`, cle: `${c.prenom} fiche` });
-      if (estCoach && c.prochaine) toutes.push({ libelle: `${c.prenom} · préparer la séance ${c.prochaine.numero}`, href: `/coach/clientes/${c.id}/seances/${c.prochaine.id}/avant`, cle: `${c.prenom} preparer prepa seance` });
+      // En tête : l'étape en cours de sa suite (Entrée y mène directement).
+      if (c.etape) toutes.push({ libelle: c.etape.phrase + (c.etape.retard ? " · en retard" : ""), href: c.etape.href, cle: `${c.prenom} ${c.etape.libelle} etape` });
+      toutes.push({ libelle: `${c.prenom} · ouvrir sa fiche`, href: `/coach/clientes/${c.id}`, cle: `${c.prenom} fiche` });
+      if (estCoach && c.prochaine && !c.etape?.libelle.startsWith("Préparer")) toutes.push({ libelle: `Préparer la séance ${c.prochaine.numero} de ${c.prenom}`, href: `/coach/clientes/${c.id}/seances/${c.prochaine.id}/avant`, cle: `${c.prenom} preparer prepa seance` });
       if (estCoach) toutes.push({ libelle: `${c.prenom} · dater et nommer`, href: `/coach/clientes/${c.id}/dater`, cle: `${c.prenom} dater nommer` });
       toutes.push({ libelle: `${c.prenom} · chercher chez elle`, href: `/coach/chercher?cliente=${c.id}`, cle: `${c.prenom} chercher` });
     }
-    toutes.push({ libelle: estCoach ? "Agenda" : "À lire", href: estCoach ? "/coach" : "/emilien", cle: "agenda accueil a lire" });
+    toutes.push({ libelle: estCoach ? "Agenda" : "Séances à lire", href: estCoach ? "/coach" : "/emilien", cle: "agenda accueil a lire seances" });
     toutes.push({ libelle: "Bibliothèque", href: "/coach/ressources", cle: "bibliotheque ressources" });
     const mots = plier(q).split(/\s+/).filter(Boolean);
     const trouvees = mots.length ? toutes.filter((o) => mots.every((m) => plier(o.cle + " " + o.libelle).includes(m))) : toutes.slice(0, 8);

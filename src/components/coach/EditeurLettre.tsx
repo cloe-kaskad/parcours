@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
+import { CopierWhatsapp } from "@/components/coach/CopierWhatsapp";
 import { TexteLettre } from "@/components/espace/TexteLettre";
 import { enregistrerAccroche, enregistrerLettre, envoyerLettre } from "@/lib/actions/lettres";
 import { descriptionExercice, lireLettre } from "@/lib/lettre";
@@ -84,8 +85,20 @@ export function EditeurLettre({
   sources,
   accroches,
   apercu,
+  surtitre,
+  echeance,
+  sansRetour,
+  ressources,
+  apres,
 }: {
   apercu: string;
+  surtitre: string;
+  echeance: { texte: string; retard: boolean } | null;
+  // Émilien n'a pas encore fait son retour : l'envoi demande confirmation (section 4).
+  sansRetour: boolean;
+  ressources: React.ReactNode;
+  // Étape 5, après l'envoi.
+  apres: { whatsapp: string; voirCommeElle: string; fiche: string; nombreRessources: number };
   id: string;
   prenom: string;
   titreInitial: string;
@@ -99,13 +112,12 @@ export function EditeurLettre({
   const [statut, setStatut] = useState(dejaEnvoyee ? "pratiques envoyées" : "brouillon");
   const [source, setSource] = useState(sources[0]?.libelle ?? "");
   const [envoyee, setEnvoyee] = useState(false);
-  const [copie, setCopie] = useState(false);
+  const [confirmer, setConfirmer] = useState(false);
   const [erreur, setErreur] = useState("");
   const [enCours, demarrer] = useTransition();
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
   const zone = useRef<HTMLTextAreaElement>(null);
   const courante = sources.find((s) => s.libelle === source);
-  const whatsapp = `${prenom}, tes exercices sont dans ton espace : parcours.amarecherche.fr`;
 
   function sauver(t: string, c: string) {
     if (minuterie.current) clearTimeout(minuterie.current);
@@ -122,7 +134,9 @@ export function EditeurLettre({
     minuterie.current = setTimeout(() => sauver(t, c), 1500);
   }
 
-  function envoyer() {
+  function envoyer(confirme = false) {
+    if (sansRetour && !confirme) return setConfirmer(true);
+    setConfirmer(false);
     if (minuterie.current) clearTimeout(minuterie.current);
     setErreur("");
     demarrer(async () => {
@@ -133,10 +147,53 @@ export function EditeurLettre({
     });
   }
 
+  // Étape 5 : envoyées, la prévenir (equipe-pratiques-3-envoyees).
+  if (envoyee) {
+    const nombre = lireLettre(contenu).chapitres.length;
+    return (
+      <div className="mx-auto flex w-full max-w-[640px] flex-col gap-6 px-[22px] pb-14 pt-[30px] md:pt-12">
+        <div className="flex flex-col gap-2">
+          <p className="surtitre m-0 text-violet">Étape 5 · la prévenir</p>
+          <h1 className="m-0 font-titre text-[30px] font-semibold leading-[1.05] tracking-[-0.02em] text-violet md:text-[40px]">Envoyées. {prenom} les voit dans son espace.</h1>
+        </div>
+        <div className="carte-blanche flex flex-wrap items-center justify-between gap-3 rounded-[10px] px-[18px] py-3.5">
+          <span className="flex flex-col gap-0.5">
+            <span className="font-titre text-[18px] font-semibold text-encre">{titre}</span>
+            <span className="text-[14px] text-violet">
+              {[nombre ? `${nombre} exercice${nombre > 1 ? "s" : ""}` : null, apres.nombreRessources ? `${apres.nombreRessources} ressource${apres.nombreRessources > 1 ? "s" : ""}` : null, statut.replace(/^pratiques /, "")].filter(Boolean).join(" · ")}
+            </span>
+          </span>
+          <Link href={apres.voirCommeElle} className="t-action inline-flex min-h-[44px] items-center text-[14px] text-violet underline underline-offset-[3px]">
+            Voir comme elle
+          </Link>
+        </div>
+        <section className="flex flex-col gap-2.5">
+          <h2 className="surtitre m-0 text-violet">À lui envoyer sur WhatsApp</h2>
+          <CopierWhatsapp texte={apres.whatsapp} serieId={id} prenom={prenom} />
+        </section>
+        <div className="flex flex-wrap items-center gap-x-6">
+          <Link href={apres.fiche} className="t-action inline-flex min-h-[44px] items-center text-[15px] text-violet">
+            Retour à la fiche
+          </Link>
+          <button type="button" onClick={() => setEnvoyee(false)} className="t-action inline-flex min-h-[44px] items-center text-[15px] text-violet/80">
+            Revenir aux pratiques
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="px-[22px] pt-[26px] md:px-10">
         <div className="flex flex-col gap-1.5">
+          <p className="surtitre m-0 text-violet">{surtitre}</p>
+          {echeance && !dejaEnvoyee ? (
+            <p className={`m-0 text-[15px] ${echeance.retard ? "font-medium text-rouge" : "text-violet"}`}>
+              {echeance.texte}
+              {echeance.retard ? " · en retard" : ""}
+            </p>
+          ) : null}
           <p role="status" className="m-0 font-titre text-[14px] font-semibold text-violet">
             {statut}
           </p>
@@ -150,7 +207,7 @@ export function EditeurLettre({
             className="w-full bg-transparent font-titre text-[34px] font-semibold leading-[0.95] tracking-[-0.03em] text-violet outline-none"
           />
           <p className="font-italique text-[14px] italic text-violet">{prenom} · colle tes pratiques ici, la mise en forme est gardée</p>
-          <Link href={apercu} className="bouton-rouge mt-2 inline-flex items-center self-start">
+          <Link href={apercu} className="bouton-fantome mt-2 inline-flex items-center self-start">
             Voir comme {prenom} les voit →
           </Link>
         </div>
@@ -182,6 +239,8 @@ export function EditeurLettre({
 
           <Accroches id={id} prenom={prenom} contenu={contenu} initiales={accroches} />
 
+          {ressources}
+
           {contenu.trim() ? (
             <section className="flex flex-col gap-3 border-t border-violet/20 pt-5">
               <h2 className="font-italique text-[14px] italic text-violet">Ce que {prenom} lira</h2>
@@ -189,43 +248,34 @@ export function EditeurLettre({
             </section>
           ) : null}
 
-          {envoyee ? (
-            <div className="carte-blanche flex flex-col gap-2.5 px-[18px] py-4">
-              <p className="font-titre text-[18px] font-semibold text-violet">Envoyée. Préviens-la sur WhatsApp.</p>
-              <p className="rounded-[6px] border border-carte-filet px-3.5 py-3 text-[15px] leading-[1.5]">{whatsapp}</p>
-              <div className="flex gap-[18px]">
-                <button
-                  type="button"
-                  className="t-action min-h-[44px] text-[15px] text-rouge"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(whatsapp);
-                    setCopie(true);
-                  }}
-                >
-                  {copie ? "Copié" : "Copier le texte"}
+          <div className="flex flex-wrap items-center gap-[18px]">
+            {!dejaEnvoyee ? (
+              <button type="button" disabled={enCours} onClick={() => envoyer()} className="bouton-rouge disabled:opacity-50">
+                Envoyer à {prenom}
+              </button>
+            ) : null}
+            <button type="button" disabled={enCours} onClick={() => sauver(titre, contenu)} className="t-action min-h-[44px] text-[15px] text-violet disabled:opacity-50">
+              {dejaEnvoyee ? "Enregistrer" : "Enregistrer le brouillon"}
+            </button>
+            {erreur ? (
+              <span role="alert" className="text-[14px] text-rouge">
+                {erreur}
+              </span>
+            ) : null}
+          </div>
+          {confirmer ? (
+            <div role="alertdialog" className="carte-blanche flex flex-col gap-3 rounded-[10px] border-rouge/40 px-[18px] py-4">
+              <p className="m-0 font-titre text-[17px] font-semibold text-encre">Émilien n’a pas encore fait son retour, envoyer quand même ?</p>
+              <div className="flex flex-wrap items-center gap-[18px]">
+                <button type="button" disabled={enCours} onClick={() => envoyer(true)} className="bouton-rouge disabled:opacity-50">
+                  Envoyer quand même
                 </button>
-                <button type="button" className="t-action min-h-[44px] text-[15px] text-violet" onClick={() => setEnvoyee(false)}>
-                  retour
+                <button type="button" onClick={() => setConfirmer(false)} className="t-action min-h-[44px] text-[15px] text-violet">
+                  Attendre
                 </button>
               </div>
             </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-[18px]">
-              {!dejaEnvoyee ? (
-                <button type="button" disabled={enCours} onClick={envoyer} className="bouton-rouge disabled:opacity-50">
-                  Envoyer à {prenom}
-                </button>
-              ) : null}
-              <button type="button" disabled={enCours} onClick={() => sauver(titre, contenu)} className="t-action min-h-[44px] text-[15px] text-violet disabled:opacity-50">
-                {dejaEnvoyee ? "Enregistrer" : "Enregistrer le brouillon"}
-              </button>
-              {erreur ? (
-                <span role="alert" className="text-[14px] text-rouge">
-                  {erreur}
-                </span>
-              ) : null}
-            </div>
-          )}
+          ) : null}
         </div>
 
         <aside className="order-first flex flex-col gap-2.5 md:order-last md:sticky md:top-6 md:self-start">

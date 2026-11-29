@@ -29,7 +29,7 @@ export default async function LireRepondre({ params }: PageProps<"/emilien/seanc
 
   return (
     <PageCoach>
-      <Barre retour={{ href: "/emilien", libelle: "À lire" }} cliente={cliente.prenom} />
+      <Barre retour={{ href: "/emilien", libelle: "Séances à lire" }} cliente={cliente.prenom} />
       <div className="px-[22px] md:grid md:grid-cols-[1fr_420px] md:gap-12 md:px-10">
         <div className="flex min-w-0 flex-col">
           <header className="flex flex-col gap-1 pt-7">

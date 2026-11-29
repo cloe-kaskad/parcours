@@ -271,7 +271,7 @@ function Bascule({ actif, desactive = false, onClick, children }: { actif: boole
       type="button"
       aria-pressed={actif}
       disabled={desactive}
-      title={desactive ? "Pas encore de version séance : propose-la depuis « Avant la séance »." : undefined}
+      title={desactive ? "Pas encore de version séance : propose-la depuis « Préparer la séance »." : undefined}
       onClick={onClick}
       className={`min-h-[40px] rounded-full border px-3.5 pb-[7px] pt-[9px] font-titre text-[14px] font-semibold disabled:opacity-40 ${actif ? "border-violet bg-violet text-creme" : "border-violet/35 text-violet"}`}
     >

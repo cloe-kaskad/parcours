@@ -6,7 +6,7 @@ import { marquerALire, NOM_INTEGRAL, preparationLisible } from "@/lib/version-se
 import { OuvrirLecture } from "./Liseuse";
 import { TexteLecture } from "./TexteLecture";
 
-// « Ma préparation » : la carte beige à filet rouge, en tête d'« Avant la séance ».
+// « Ma préparation » : la carte beige à filet rouge, dans « Préparer la séance ».
 // Elle se lit en place ; « Modifier » ouvre l'édition, enregistrée toute seule.
 // Vide, elle invite à coller la préparation faite avec Claude.
 export function Preparation({ seanceId, initial, date }: { seanceId: string; initial: string; date: string | null }) {

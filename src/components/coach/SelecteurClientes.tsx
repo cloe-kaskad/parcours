@@ -8,9 +8,13 @@ const jour = (d: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "long", 
 
 function Etat({ c }: { c: ChoixCliente }) {
   if (c.pause) return <span className="text-[14px] text-violet">en pause</span>;
-  if (c.retards) return <span className="text-[14px] font-medium text-rouge">{c.retards > 1 ? `${c.retards} retards` : "1 retard"}</span>;
-  if (c.prochaine) return <span className="text-[14px] text-violet">séance {c.prochaine.numero} {jour(c.prochaine.date)}</span>;
-  return <span className="text-[14px] text-violet/75">pas de séance prévue</span>;
+  const quand = c.prochaine ? `séance ${c.prochaine.numero} ${jour(c.prochaine.date)}` : null;
+  return (
+    <span className="flex flex-col gap-0.5">
+      {quand ? <span className="text-[14px] text-violet">{quand}</span> : null}
+      {c.etape ? <span className={`text-[14px] ${c.etape.retard ? "font-medium text-rouge" : "text-encre"}`}>{c.etape.libelle}{c.etape.retard ? " · en retard" : ""}</span> : quand ? null : <span className="text-[14px] text-violet/75">pas de séance prévue</span>}
+    </span>
+  );
 }
 
 // « Clientes ▾ » ou « Déborah ▾ » : passer d'une cliente à l'autre depuis n'importe quelle page.
@@ -74,7 +78,7 @@ export function SelecteurClientes({ libelle, choix, estCoach }: { libelle: strin
             </Link>
             {estCoach ? null : (
               <Link href="/emilien" onClick={() => setOuvert(false)} className="t-action inline-flex min-h-[44px] items-center text-[14px] text-violet md:hidden">
-                À lire
+                Séances à lire
               </Link>
             )}
             <Link href="/compte" onClick={() => setOuvert(false)} className="t-action inline-flex min-h-[44px] items-center text-[14px] text-violet md:hidden">

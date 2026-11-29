@@ -21,7 +21,7 @@ export default async function Clientes() {
   );
   return (
     <PageCoach>
-      <Barre retour={profil.role === "relecteur" ? { href: "/emilien", libelle: "À lire" } : { href: "/coach", libelle: "Agenda" }} />
+      <Barre retour={profil.role === "relecteur" ? { href: "/emilien", libelle: "Séances à lire" } : { href: "/coach", libelle: "Agenda" }} />
       <Colonne className="pb-14 pt-8">
         <div className="flex items-end justify-between gap-3">
           <h1 className="t-page-violet text-violet">clientes</h1>
