@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransitio
 import { ecrireCarnet, marquerAAborder } from "@/lib/actions/cliente";
 import { avantOuverture, jourEtMois } from "@/lib/dates";
 import { avecReseau } from "@/lib/reseau";
+import { TexteExercice } from "./TexteExercice";
 import { TexteLettre } from "./TexteLettre";
 
 // « Mes pratiques » (maquettes B-v2-mes-pratiques, 19 novembre 2026) : on lit, exercice par exercice.
@@ -166,11 +167,11 @@ export function Pratiques({
                       aria-expanded={estOuvert}
                       aria-controls={`corps-${e.id}`}
                       onClick={() => basculer(e.id)}
-                      className={`flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3.5 text-left md:px-5 ${estOuvert ? "bg-violet" : ""}`}
+                      className={`flex min-h-[72px] w-full items-center gap-3.5 px-4 py-3.5 text-left md:gap-[18px] md:px-7 md:py-5 ${estOuvert ? "bg-violet" : ""}`}
                     >
-                      <span className={`flex size-[34px] shrink-0 items-center justify-center rounded-full pt-0.5 font-titre text-[15px] font-bold ${estOuvert ? "bg-creme text-violet" : "bg-violet text-creme"}`}>{numero(e)}</span>
+                      <span className={`flex size-[34px] shrink-0 items-center justify-center rounded-full pt-0.5 font-titre text-[15px] font-bold md:size-[38px] md:text-[18px] ${estOuvert ? "bg-creme text-violet" : "bg-violet text-creme"}`}>{numero(e)}</span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className={`font-titre text-[19px] font-semibold leading-[1.15] ${estOuvert ? "text-creme" : "text-encre"}`}>{e.bonus && !/^bonus/i.test(e.titre) ? `Bonus : ${e.titre}` : e.titre}</span>
+                        <span className={`font-titre text-[19px] font-semibold leading-[1.15] md:text-[25px] md:leading-[1.1] md:tracking-[-0.01em] ${estOuvert ? "text-creme" : "text-encre"}`}>{e.bonus && !/^bonus/i.test(e.titre) ? `Bonus : ${e.titre}` : e.titre}</span>
                         {!estOuvert && e.description ? <span className="line-clamp-1 text-[14px] text-violet">{e.description}</span> : null}
                         {!estOuvert && e.note ? <span className="text-[13px] font-semibold text-rouge">tu as écrit</span> : null}
                       </span>
@@ -178,19 +179,23 @@ export function Pratiques({
                     </button>
                   </h3>
                   {estOuvert ? (
-                    <div id={`corps-${e.id}`} className="flex flex-col gap-[18px] px-4 pb-5 pt-5 motion-safe:animate-[apparition_.25s_ease-out] md:px-5">
-                      <TexteLettre>{e.texte}</TexteLettre>
-                      {e.note ? <NoteEcrite note={e.note} modifier={() => setFeuille({ cle: `note-${e.note!.id}`, surtitre, titre: e.titre, pratiqueId: e.id, note: e.note!, aAborder: e.note!.aAborder })} /> : null}
-                      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-[var(--filet-papier)] pt-4">
-                        <button type="button" onClick={() => setFeuille({ cle: `ex-${e.id}`, surtitre, titre: e.titre, pratiqueId: e.id, aAborder: false })} className="bouton-fantome">
-                          Prendre une note
+                    <div id={`corps-${e.id}`} className="flex flex-col gap-7 bg-white px-5 pb-6 pt-7 motion-safe:animate-[apparition_.25s_ease-out] md:gap-9 md:px-10 md:pb-[30px] md:pt-9">
+                      <TexteExercice>{e.texte}</TexteExercice>
+                      <div className="flex flex-col gap-3">
+                        {e.note ? <NoteEcrite note={e.note} modifier={() => setFeuille({ cle: `note-${e.note!.id}`, surtitre, titre: e.titre, pratiqueId: e.id, note: e.note!, aAborder: e.note!.aAborder })} /> : null}
+                        {/* La zone d'écriture, déjà visible : elle ouvre la feuille (maquettes B-v3). */}
+                        <button type="button" onClick={() => setFeuille({ cle: `ex-${e.id}`, surtitre, titre: e.titre, pratiqueId: e.id, aAborder: false })} className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-[6px] border border-dashed border-violet/35 bg-white px-4 py-3.5 text-left">
+                          <span className="text-[16px] text-violet/75">Écrire ici, si tu veux</span>
+                          <span className="shrink-0 font-titre text-[15px] font-semibold text-rouge">Écrire</span>
                         </button>
-                        {suivant ? (
-                          <button type="button" onClick={() => basculer(suivant.id, true)} className="t-action min-h-[44px] text-[16px] text-rouge">
+                      </div>
+                      {suivant ? (
+                        <div className="flex justify-end border-t border-[var(--filet-papier)] pt-2">
+                          <button type="button" onClick={() => basculer(suivant.id, true)} className="t-action min-h-[48px] text-[16px] text-violet">
                             Exercice suivant →
                           </button>
-                        ) : null}
-                      </div>
+                        </div>
+                      ) : null}
                     </div>
                   ) : null}
                 </section>

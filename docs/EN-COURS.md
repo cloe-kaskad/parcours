@@ -570,3 +570,23 @@ Inchangées : `/coach` (agenda), `/emilien` (« séances à lire »), `/coach/cl
 - Ce qui vivait seulement dans « Voir comme elle » et n'existait nulle part ailleurs : « retirer » des pratiques envoyées, remis sur la page pratiques de la séance (« retirer de son espace »). Les autres outils (écrire les pratiques, partager une ressource, nouvelle séance, essai d'Émilien, fiche, Drive) existaient déjà ailleurs.
 - Sur l'espace cliente, le bandeau du haut (logo, prénom vers « Mon compte », déconnexion) n'est plus affiché, comme sur les maquettes : le logo est dans l'en-tête, « Mon compte » et la déconnexion dans le pied. La carte « ton carnet » montre la dernière entrée (les autres dans « Tout le carnet »).
 - Captures design/captures-refonte/7-* (page d'essai locale, données inventées, retirée ensuite ; aucune donnée en base touchée). À vérifier par Cloé sur un vrai compte : choisir une humeur depuis la carte « ton carnet ».
+
+## Exercice ouvert côté cliente, maquettes B-v3 (demande du 29 novembre 2026)
+- [x] 1. Fond blanc dans l'exercice ouvert, plus de fond beige ni de filet rouge
+- [x] 2. En-tête : le numéro dans le rond et le titre seul, sans « Pratique N : »
+- [x] 3. « Pourquoi ça compte » : libellé rouge en petites capitales, premier paragraphe 21 px (19 px téléphone), suite 17 px
+- [x] 4. Paragraphe qui commence par du gras : le gras devient un titre (League Spartan 26 px violet), le reste dessous avec une majuscule, sans la virgule ou les deux-points
+- [x] 5. Liste à puces simple : encadré papier #FAF6EF, coins arrondis, point rose
+- [x] 6. Liste « **mot :** texte » : lignes à filet fin, mot à gauche (108 px), texte à droite ; sur téléphone le mot au-dessus
+- [x] 7. Paragraphe qui commence par 💡 : carte rose #F7BECA, coins 12 px, ampoule dessinée dans un rond violet, texte 19 px #3D0A34
+- [x] 8. « Une question à garder » : carte violette, libellé en petites capitales roses, question en League Spartan 34 px (28 px téléphone), crème, majuscule
+- [x] 9. Sous la carte violette : « Écrire ici, si tu veux », puis « Exercice suivant »
+- [x] Même rendu partout où un exercice est lu (« Voir comme elle », page séance cliente, pratiques précédentes)
+- [x] Vérifier sur les exercices de Vanessa et Déborah qu'aucun texte ne disparaît
+- [x] Captures téléphone et ordinateur, build, lint, push
+- Règles dans src/lib/exercice-rendu.ts (greffon remark), rendu dans src/components/espace/TexteExercice.tsx, utilisé par le composant Pratiques (page cliente, « Voir comme elle » en aperçu, pratiques précédentes ; la page séance cliente y mène). Le mot de Cloé, le mot de fin, « À propos » et l'éditeur gardent l'ancien rendu.
+- Une citation entière (cas de Vanessa, série brouillon de la séance 8) : ses paragraphes simples en tête deviennent « Pourquoi ça compte », un filet, puis le reste suit les règles 4 à 8. Une citation vide « > 💡 » (laissée par Notion, 10 fois chez Déborah) habille désormais le paragraphe qui la suit en carte rose.
+- Vérifié sur les 14 séries de Vanessa et Déborah (41 chapitres) : mêmes mots dans le même ordre avant et après, aucun texte perdu ; règles déclenchées : 20 « Pourquoi ça compte », 43 titres, 14 listes simples, 7 listes « mot : », 7 cartes ampoule, 1 question. Titres : seuls « Pratique 1 : » et « Pratique 2 : » sont retirés.
+- « Prendre une note » est remplacé par la zone « Écrire ici, si tu veux » (même feuille d'écriture).
+- Captures design/captures-refonte/8-exercice-ouvert-390 et -1280 (page d'essai locale, texte inventé, retirée ensuite).
+

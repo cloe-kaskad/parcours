@@ -41,3 +41,9 @@ export function minutesDeLecture(texte: string) {
   const mots = texte.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
   return Math.max(1, Math.round(mots / 200));
 }
+
+// L'en-tête d'un exercice : le titre seul, sans « Pratique 1 : » ni « Exercice 2 - » devant (maquettes B-v3).
+export const titreExercice = (t: string) => {
+  const propre = titrePropre(t);
+  return propre.replace(/^(?:pratique|exercice)\s*n?°?\s*\d+\s*[:.\-–—]\s*/i, "").trim() || propre;
+};

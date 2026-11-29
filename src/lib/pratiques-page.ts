@@ -2,7 +2,7 @@ import type { Exercice, Note } from "@/components/espace/Pratiques";
 import { avantOuverture, jourComplet, jourEtHeure, jourEtMois, prochaineSeance } from "@/lib/dates";
 import { maLettre, mesSeances, monParcours } from "@/lib/db/cliente";
 import { descriptionExercice, lireLettre } from "@/lib/lettre";
-import { titreCliente, titrePropre } from "@/lib/textes";
+import { titreCliente, titreExercice, titrePropre } from "@/lib/textes";
 
 const dateReelle = (d: string | null) => (d && !avantOuverture(d) ? jourEtMois(d) : null);
 
@@ -26,7 +26,7 @@ export async function preparerPratiques(lettreId: string, clienteId: string, bro
       continue;
     }
     const note = notes.find((n) => n.pratique_id === exercice.id);
-    liste.push({ id: exercice.id, titre: titrePropre(c.titre), bonus: Boolean(exercice.bonus), description: exercice.accroche.trim() || descriptionExercice(c.texte), texte: c.texte, note: note ? versNote(note) : null });
+    liste.push({ id: exercice.id, titre: titreExercice(c.titre), bonus: Boolean(exercice.bonus), description: exercice.accroche.trim() || descriptionExercice(c.texte), texte: c.texte, note: note ? versNote(note) : null });
   }
   const envoyee = dateReelle(lettre.publiee_at);
   const dates = [envoyee ? `envoyées le ${envoyee}` : null, prochaine?.date ? `séance le ${jourEtHeure(prochaine.date).replace(" · ", " à ")}` : null].filter(Boolean).join(" · ");
