@@ -3,6 +3,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { TranscriptPretEmilien } from "@/emails/TranscriptPretEmilien";
 import { jourEtMois } from "@/lib/dates";
 import { envoyerUneFois } from "@/lib/emails";
+import { ecrireEquipe } from "@/lib/db/equipe";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { Seance } from "@/lib/supabase/types";
 import { analyserTranscript } from "./analyse";
@@ -125,10 +126,11 @@ export async function finaliserTranscription(id: string, seanceId: string, tours
         transcript_statut: "pret",
         transcript_erreur: null,
         statut: "faite",
-        mots_proposes: analyse?.mots ?? [],
-        station_proposee: analyse?.station ?? null,
       })
       .eq("id", seanceId);
+    // Les mots et la station proposés, dans la table réservée à l'équipe (migration 0011).
+    const { error: erreurEquipe } = await ecrireEquipe(service, seanceId, { mots_proposes: analyse?.mots ?? [], station_proposee: analyse?.station ?? null });
+    if (erreurEquipe) console.error("Mots proposés", erreurEquipe.message);
     // Le résumé proposé, dans la table réservée à l'équipe (migration 0007).
     if (analyse?.resume) {
       const { error } = await service.from("seances_resumes").upsert({ seance_id: seanceId, resume_propose: analyse.resume }, { onConflict: "seance_id" });

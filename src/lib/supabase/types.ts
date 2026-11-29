@@ -125,7 +125,18 @@ export type PratiquesSerie = {
   signature: string;
   contenu: string;
   publiee_at: string | null;
+  // Étape 5 de la suite : la cliente a été prévenue (« Copier le texte »), migration 0011.
+  prevenue_at: string | null;
   created_at: string;
+  updated_at: string;
+};
+
+// Ce que l'équipe pose sur une séance et que la cliente ne voit pas (migration 0011).
+export type SeanceEquipe = {
+  seance_id: string;
+  mots_proposes: string[];
+  station_proposee: string | null;
+  station_validee: string | null;
   updated_at: string;
 };
 

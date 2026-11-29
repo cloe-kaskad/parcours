@@ -5,9 +5,10 @@ import { avantOuverture } from "@/lib/dates";
 // Le lien d'un fichier privé, signé seulement à l'ouverture (/api/fichier) : aucun appel réseau ici.
 const lien = (espace: string, chemin: string) => `/api/fichier?b=${espace}&p=${encodeURIComponent(chemin)}`;
 import { createClient } from "@/lib/supabase/server";
+import { avecEquipe, avecEquipeUne } from "@/lib/db/equipe";
 import type { Echange, Epingle, SeanceResume, JournalEntree, Meteo, NoteEquipe, Parcours, Pratique, PratiquesSerie, Profile, Ressource, RessourceAffectation, RessourceSuivi, Retour, Seance, SeancePreparation } from "@/lib/supabase/types";
 
-export type NoteEmilien = { id: string; cliente_id: string; titre: string; fichier_path: string; deposee_at: string };
+export type NoteEmilien = { id: string; cliente_id: string; seance_id?: string | null; titre: string; fichier_path: string; deposee_at: string };
 
 // L'agenda : toutes les séances des clientes actives, avec leurs trois points.
 // Une seule fois par page (l'agenda et le sélecteur de l'en-tête s'en servent tous deux).
@@ -96,7 +97,7 @@ export async function complementFiche(clienteId: string, parcoursId: string | nu
     parcoursId ? supabase.from("pratiques_series").select("id, titre").eq("parcours_id", parcoursId).is("publiee_at", null).returns<{ id: string; titre: string }[]>() : Promise.resolve({ data: [] as { id: string; titre: string }[] }),
     parcoursId ? supabase.from("seances").select("*").eq("parcours_id", parcoursId).order("numero", { ascending: false }).returns<Seance[]>() : Promise.resolve({ data: [] as Seance[] }),
   ]);
-  return { profil, notes: notes ?? [], bibliotheque: bibliotheque ?? [], brouillons: brouillons ?? [], seances: toutes ?? [] };
+  return { profil, notes: notes ?? [], bibliotheque: bibliotheque ?? [], brouillons: brouillons ?? [], seances: await avecEquipe(supabase, toutes ?? []) };
 }
 
 // Le parcours et sa cliente, en une seule requête.
@@ -117,7 +118,7 @@ export const parcoursCliente = cache(async (clienteId: string) => {
 
 export async function chargerSeanceCoach(seanceId: string) {
   const supabase = await createClient();
-  const { data: seance } = await supabase.from("seances").select("*").eq("id", seanceId).maybeSingle<Seance>();
+  const seance = await avecEquipeUne(supabase, (await supabase.from("seances").select("*").eq("id", seanceId).maybeSingle<Seance>()).data);
   if (!seance) return null;
   const qui = await clienteDuParcours(seance.parcours_id);
   if (!qui) return null;
@@ -143,18 +144,19 @@ export async function chargerLettreCoach(lettreId: string) {
   if (!lettre) return null;
   const qui = await clienteDuParcours(lettre.parcours_id);
   if (!qui) return null;
-  const [{ data: seances }, { data: carnet }] = await Promise.all([
+  const [{ data: seancesBrutes }, { data: carnet }] = await Promise.all([
     supabase.from("seances").select("*").eq("parcours_id", lettre.parcours_id).eq("statut", "faite").order("numero", { ascending: false }).returns<Seance[]>(),
     supabase.from("journal").select("*").eq("cliente_id", qui.cliente.id).order("date", { ascending: false }).limit(10).returns<JournalEntree[]>(),
   ]);
-  const seance = seances?.find((s) => s.id === lettre.seance_id) ?? seances?.[0] ?? null;
+  const seances = await avecEquipe(supabase, seancesBrutes ?? []);
+  const seance = seances.find((s) => s.id === lettre.seance_id) ?? seances[0] ?? null;
   const { data: retours } = seance ? await supabase.from("retours").select("*").eq("seance_id", seance.id).not("envoye_at", "is", null).order("created_at", { ascending: false }).returns<Retour[]>() : { data: [] as Retour[] };
   return { lettre, ...qui, seance, retours: retours ?? [], carnet: carnet ?? [] };
 }
 
 export async function chargerAvant(seanceId: string, peutVoirPreparation: boolean) {
   const supabase = await createClient();
-  const { data: seance } = await supabase.from("seances").select("*").eq("id", seanceId).maybeSingle<Seance>();
+  const seance = await avecEquipeUne(supabase, (await supabase.from("seances").select("*").eq("id", seanceId).maybeSingle<Seance>()).data);
   if (!seance) return null;
   const [qui, { data: precedentes }] = await Promise.all([
     clienteDuParcours(seance.parcours_id),
@@ -162,7 +164,7 @@ export async function chargerAvant(seanceId: string, peutVoirPreparation: boolea
   ]);
   if (!qui) return null;
   const clienteId = qui.cliente.id;
-  const precedente = precedentes?.[0] ?? null;
+  const precedente = await avecEquipeUne(supabase, precedentes?.[0] ?? null);
   // Une seule vague : la lettre avec ses exercices et les ressources avec leur fiche viennent par jointure.
   const [{ data: carnet }, { data: meteos }, { data: etats }, { data: lettres }, { data: retours }, { data: affectations }, { data: suivis }, preparation, { data: note }, { data: faites }, preparationPrecedente] = await Promise.all([
     supabase.from("journal").select("*").eq("cliente_id", clienteId).order("date", { ascending: false }).order("created_at", { ascending: false }).returns<JournalEntree[]>(),
@@ -201,7 +203,7 @@ export async function chargerAvant(seanceId: string, peutVoirPreparation: boolea
     audioPrecedente,
     preparationPrecedente: preparationPrecedente.data?.contenu ?? "",
     noteEquipe: note?.note_equipe ?? "",
-    seancesFaites: faites ?? [],
+    seancesFaites: await avecEquipe(supabase, faites ?? []),
   };
   if (peutVoirPreparation && resultat.carnet.some((e) => !e.vu_par_coach_at)) await marquerVu(clienteId);
   return resultat;
@@ -305,7 +307,7 @@ export async function chargerVueEquipe(clienteId: string, moi: Profile, marquer 
   const aEcrit = derniereEcriture(nonVus ?? []).get(clienteId) ?? null;
   // Seulement quand elle a écrit depuis la dernière visite : un appel de plus, rarement.
   if (aEcrit && marquer) await marquerVu(clienteId);
-  const liste = seances ?? [];
+  const liste = await avecEquipe(supabase, seances ?? []);
 
   const objets = new Map<string, ObjetsSeance>();
   await Promise.all(

@@ -417,3 +417,79 @@ Plan et inventaire d'abord ; Cloé a ensuite dit « va le plus loin possible, je
 - [x] icon-192.png et icon-512.png dans public, avec le manifeste existant (src/app/manifest.ts) mis à jour : nom « Blocages & Intuition », thème #59114D, fond #FAF6EF. Le « b. » remplace donc aussi l'icône A sur l'écran d'accueil ; l'icône « maskable » d'Android est retirée (le nouveau fichier a des coins arrondis transparents). Les écrans de démarrage iPhone gardent le logo entier sur violet.
 - [x] Vérifié : connexion et espace cliente (cliente de test) pointent vers favicon.ico, icon.svg et apple-icon.png ; l'espace équipe utilise la même mise en page racine, sans icône à part (pas de session équipe ouverte ici)
 - [x] Build, lint, push
+
+## Refonte : tout s'accroche à une séance (docs/REFONTE-PAR-SEANCE.md, 29 novembre 2026)
+Règles : une étape de la section 11 à la fois, arrêt pour validation de Cloé après chacune ; à chaque étape captures téléphone et ordinateur dans design/captures-refonte/, build et lint propres, ce fichier à jour, push. Aucune donnée supprimée. Les deux points de la section 10 (« Le relancer », suppression des stations) ne se construisent pas sans accord.
+
+### Section 2 : avant de coder
+- [x] 1. Lire EN-COURS et le schéma actuel (migrations 0001 à 0010)
+- [x] 2. Ouvrir les maquettes de la section 9 (refonte-1, 2, 3, et equipe-pratiques-* pour l'écran d'écriture et l'envoi)
+- [x] 3. Plan de migration ci-dessous, montré à Cloé le 29 novembre
+- [x] Validation du plan par Cloé (« Oui, étape 1 », 29 novembre)
+- [x] 4. Règle : aucune donnée supprimée, les contenus sont rattachés à leur séance d'origine
+
+### Plan de migration
+
+**Principe.** La séance N porte ce qu'elle produit (audio, transcript, trois mots, station, retour d'Émilien, pratiques et ressources pour N+1). Ce qui la précède (préparation, notes écrites depuis N-1) se retrouve par la séance N-1 et par les dates. Tout l'état de la suite (étapes, échéances à 10 et 13 jours, repli à 12 jours, retards, qui on attend) est calculé par une seule fonction, rien n'est stocké en double.
+
+**Ce que la base sait déjà faire (aucun changement).**
+- `seances` : audio, transcript, `mots_proposes` / `mots_cles`, `station_proposee` / `station_validee`, `emilien_notifie_at`, statut (planifiée, faite, annulée).
+- `retours` (équipe seule, vérifié dans les droits) : `envoye_at` = étape 3 faite ; images déjà possibles (migration 0010).
+- `seances_preparations` (Cloé seule) : reste sur la séance qu'elle prépare.
+- `pratiques_series.seance_id` = la séance qui les produit (« pour la séance 11 » rattaché à la 10, déjà la règle) ; `publiee_at` = envoyées.
+- `ressources_affectations.seance_id` et `publiee_at` existent.
+- La date de la séance N+1 est la date de la ligne `seances` numéro N+1 (créée quand Cloé saisit la date ; sans ligne ou sans date : « date à fixer »).
+
+**Migration 0011 (montrée en SQL complet, testée sur une base temporaire, appliquée par Cloé).**
+1. `pratiques_series.prevenue_at` (timestamptz) : étape 5, posée par « Copier le texte ».
+2. Nouvelle table `seances_equipe` (équipe seule) : `mots_proposes`, `station_proposee`, `station_validee`, copiés depuis `seances`. Raison : aujourd'hui une cliente peut lire ces colonnes de sa séance par l'accès direct à la base (les droits filtrent des lignes, pas des colonnes). Les anciennes colonnes ne sont vidées qu'après vérification, avec ton accord.
+3. `notes_emilien.seance_id` (essais PDF de la zone « mémoire ») : pour les ranger sous leur séance.
+4. Index unique « une seule série de pratiques par séance » (`pratiques_series.seance_id`), ajouté seulement après le rattachement ci-dessous (Déborah a aujourd'hui deux séries sur la séance 9).
+5. Contrôle des droits dans le test : une cliente ne lit ni `retours`, ni `seances_preparations`, ni `seances_equipe`, ni une série ou une ressource non envoyée.
+
+**Rattachement des contenus existants (script `scripts/rattacher-seances.ts`, lecture à blanc, ton arbitrage, puis écriture ; rien n'est effacé).** Règle proposée : un envoi ou une ressource publié entre la séance N et la séance N+1 est rattaché à N. Compté en base aujourd'hui :
+- Vanessa : 5 envois sans séance (avril, mai, juillet, août, octobre), l'envoi du 16 novembre rattaché à la 3 (douteux), le brouillon vide rattaché à la 7 (deviendra le brouillon de l'étape 4) ; 3 ressources sans séance.
+- Déborah : deux séries sur la séance 9 (« Pratique Séance 9 » irait sur la 8) ; 6 ressources sans séance.
+- Sarah : 2 ressources sans séance. Flora : séance 2 sans date (son intervalle reste ouvert).
+- Notes du carnet : aucun champ ajouté. Une note sous un exercice suit sa série ; une note libre se range dans l'intervalle de sa date d'écriture, calculé à la lecture (une séance reportée ne casse rien).
+- Séances d'avant l'ouverture de la plateforme (reprises de Notion) : la suite est affichée « tout est fait », sans dates inventées.
+
+**Routes : renommées ou supprimées, chaque ancienne adresse redirige.**
+
+| Ancienne adresse | Devient |
+|---|---|
+| `/espace/pratiques/[id]` (Mes pratiques) | `/espace` (« D'ici là ») si ce sont les pratiques à faire, sinon `/espace/seance/[séance N]` |
+| `/espace/lettre/[id]` | même règle, en une seule redirection |
+| `/espace/carnet` (page carnet) | reste à la même adresse, réduite à l'écran d'écriture ; les notes se lisent par séance |
+| `/espace/ressources` (médiathèque) | reste à la même adresse, devient « Toutes mes ressources » |
+| Chemin tracé, zones « mémoire » et « à lire » de l'accueil | supprimés de l'accueil ; leur contenu va sur `/espace/seance/[id]` |
+| `/coach/clientes/[id]/lettre/[lettreId]` | `/coach/clientes/[id]/seances/[seanceId]/pratiques` (étape 4) |
+| `/coach/clientes/[id]/pratiques/[lettreId]` (aperçu) | `/coach/clientes/[id]/seances/[seanceId]/pratiques/apercu` |
+| `/coach/clientes/[id]/seances/[seanceId]/avant` | `/coach/clientes/[id]/seances/[seanceId]/preparer` (« Préparer la séance N ») |
+| `/coach/clientes/[id]/dater` (saisie en série) | `/coach/clientes/[id]?onglet=avant` |
+| Fil en quatre temps de la page séance, bandeau « pratiques » à quatre états de la fiche | remplacés par la suite en cinq étapes |
+| `/coach/clientes/[id]` | même adresse, trois onglets (`?onglet=maintenant` par défaut, `avant`, `elle`) |
+
+Inchangées : `/coach` (agenda), `/emilien` (« séances à lire »), `/coach/clientes/[id]/espace` (« Voir comme elle »), mode en séance, création de cliente.
+
+### Section 11 : ordre de travail
+- [ ] 1. Modèle de données et migration, sans toucher aux écrans
+  - [x] supabase/migrations/0011_par_seance.sql écrite : `pratiques_series.prevenue_at`, table `seances_equipe` (copie des mots et station proposés et de la station validée), `notes_emilien.seance_id`, chemin (étapes) lisible par l'équipe seule
+  - [x] Testée sur une base temporaire (0001 à 0011, 20 vérifications) : avant 0011 la cliente lisait bien les mots et la station proposés ; après, elle ne lit, n'écrit, ne modifie ni n'efface rien dans `seances_equipe`, ne lit plus le chemin, ni retours, ni préparations, ni série non envoyée, ne peut pas poser « prévenue » ; Cloé et Émilien lisent et écrivent ; copie identique, anciennes colonnes intactes
+  - [x] Code branché sur `seances_equipe` (src/lib/db/equipe.ts) : transcription, « proposer depuis le transcript », valider les mots, chemin, dater et nommer, fiche, page séance, Avant la séance, bilan, dossier. Tant que 0011 n'est pas appliquée, lecture et écriture restent dans les anciennes colonnes (repli vérifié : erreur PGRST205 reconnue). Aucun écran modifié
+  - [x] scripts/rattacher-seances.ts écrit, lecture à blanc faite le 29 novembre : 10 rattachements proposés, 11 points à trancher (montrés à Cloé)
+  - [ ] Validation de Cloé : SQL de 0011 et arbitrages
+  - [ ] 0011 appliquée par Cloé (SQL Editor), vérifiée en base, copie contrôlée par le script
+  - [ ] Rattachements écrits (`--appliquer`), relus en base
+  - [ ] Migration 0012 plus tard, avec accord : vider les anciennes colonnes, index « une série par séance »
+  - Captures : aucune pour cette étape, aucun écran ne change
+  - Build et lint passent
+- [ ] 2. Fonction d'état partagée et ses tests (10 et 13 jours, repli à 12 jours, avant la séance 1, date non fixée)
+- [ ] 3. Composant de la suite, en trois tailles
+- [ ] 4. Les trois écrans maquettés (accueil cliente, page séance côté Cloé, fiche)
+- [ ] 5. Les autres écrans à reprendre (section 6)
+- [ ] 6. Suppressions et redirections (section 7)
+
+### Section 10 : ne pas construire sans accord
+- [ ] « Le relancer » à côté du retard d'Émilien (dessiné, pas validé)
+- [ ] Stations : conservées côté équipe seulement, supprimées seulement si Cloé le demande

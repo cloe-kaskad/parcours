@@ -1,6 +1,7 @@
 import "server-only";
 import { avantOuverture, jourEtMois, moisAnnee } from "@/lib/dates";
 import { debutDuParcours } from "@/lib/chemin";
+import { avecEquipe } from "@/lib/db/equipe";
 import { createClient } from "@/lib/supabase/server";
 import type { JournalEntree, Parcours, PratiquesSerie, Profile, Seance } from "@/lib/supabase/types";
 import { titrePropre } from "@/lib/textes";
@@ -25,7 +26,7 @@ export async function chargerBilan(clienteId: string): Promise<Bilan | null> {
     supabase.from("pratiques_series").select("titre, publiee_at").eq("parcours_id", parcours.id).not("publiee_at", "is", null).order("publiee_at").returns<Pick<PratiquesSerie, "titre" | "publiee_at">[]>(),
     supabase.from("journal").select("date, contenu").eq("cliente_id", clienteId).order("date", { ascending: false }).limit(12).returns<Pick<JournalEntree, "date" | "contenu">[]>(),
   ]);
-  const faites = seances ?? [];
+  const faites = await avecEquipe(supabase, seances ?? []);
   const debut = debutDuParcours(parcours.date_debut, faites);
   const derniere = faites.at(-1)?.date;
   const date = (d: string | null | undefined) => (d && !avantOuverture(d) ? jourEtMois(d) : null);

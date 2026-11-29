@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigerCoach, texte } from "@/lib/auth";
+import { ecrireEquipe } from "@/lib/db/equipe";
 import { depuisInputDateHeure } from "@/lib/dates";
 import { lancerTranscription } from "@/lib/transcription";
 import { analyserTranscript } from "@/lib/transcription/analyse";
@@ -137,8 +138,11 @@ export async function validerMots(_prev: Resultat | null, fd: FormData): Promise
   await exigerCoach();
   const mots = [texte(fd, "mot1"), texte(fd, "mot2"), texte(fd, "mot3")].filter(Boolean);
   const supabase = await createClient();
-  const { error } = await supabase.from("seances").update({ mots_cles: mots, station_validee: texte(fd, "station") || null }).eq("id", texte(fd, "id"));
-  if (error) return ECHEC;
+  const [{ error }, { error: erreurEquipe }] = await Promise.all([
+    supabase.from("seances").update({ mots_cles: mots }).eq("id", texte(fd, "id")),
+    ecrireEquipe(supabase, texte(fd, "id"), { station_validee: texte(fd, "station") || null }),
+  ]);
+  if (error || erreurEquipe) return ECHEC;
   rafraichir();
   return { ok: true, message: "Validé, sur le chemin." };
 }
@@ -148,7 +152,7 @@ export async function enregistrerChemin(_prev: Resultat | null, fd: FormData): P
   await exigerCoach();
   const supabase = await createClient();
   const stations = [...fd.entries()].filter(([cle]) => cle.startsWith("station_"));
-  const resultats = await Promise.all(stations.map(([cle, valeur]) => supabase.from("seances").update({ station_validee: String(valeur).trim() || null }).eq("id", cle.slice(8))));
+  const resultats = await Promise.all(stations.map(([cle, valeur]) => ecrireEquipe(supabase, cle.slice(8), { station_validee: String(valeur).trim() || null })));
   if (resultats.some((r) => r.error)) return ECHEC;
   rafraichir();
   return { ok: true, message: "Chemin enregistré." };
@@ -188,7 +192,7 @@ export async function proposerMots(seanceId: string): Promise<Resultat> {
   if (!process.env.ANTHROPIC_API_KEY?.trim()) return { ok: false, message: "La lecture automatique n’est pas branchée : la clé Anthropic manque dans Vercel." };
   const analyse = await analyserTranscript(tours, c?.prenom ?? "la cliente");
   if (!analyse) return { ok: false, message: "La proposition n’a pas pu être faite. Réessaie dans un instant." };
-  const { error } = await supabase.from("seances").update({ mots_proposes: analyse.mots, station_proposee: analyse.station }).eq("id", seanceId);
+  const { error } = await ecrireEquipe(supabase, seanceId, { mots_proposes: analyse.mots, station_proposee: analyse.station });
   if (error) return ECHEC;
   if (analyse.resume) await supabase.from("seances_resumes").upsert({ seance_id: seanceId, resume_propose: analyse.resume }, { onConflict: "seance_id" });
   rafraichir();
@@ -205,11 +209,11 @@ export async function validerEtSuivante(fd: FormData) {
   const mots = [texte(fd, "mot1"), texte(fd, "mot2"), texte(fd, "mot3")].filter(Boolean);
   const date = depuisInputDateHeure(texte(fd, "date"));
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("seances")
-    .update({ mots_cles: mots, station_validee: texte(fd, "station") || null, ...(date ? { date } : {}) })
-    .eq("id", id);
-  if (error) redirect(`/coach/clientes/${clienteId}/dater?s=${id}&fait=${fait}&erreur=1`);
+  const [{ error }, { error: erreurEquipe }] = await Promise.all([
+    supabase.from("seances").update({ mots_cles: mots, ...(date ? { date } : {}) }).eq("id", id),
+    ecrireEquipe(supabase, id, { station_validee: texte(fd, "station") || null }),
+  ]);
+  if (error || erreurEquipe) redirect(`/coach/clientes/${clienteId}/dater?s=${id}&fait=${fait}&erreur=1`);
   rafraichir();
   const suivante = texte(fd, "suivante");
   redirect(`/coach/clientes/${clienteId}/dater?fait=${fait + 1}${suivante ? `&s=${suivante}` : "&fin=1"}`);
