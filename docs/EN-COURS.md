@@ -546,11 +546,11 @@ Inchangées : `/coach` (agenda), `/emilien` (« séances à lire »), `/coach/cl
   - Vérifié : session locale de Cloé, lecture seule, déconnectée ensuite ; aucune erreur de console. Capture 6-ecrire-rien-encore.png : vraie cliente, reste sur le Mac
   - Build, lint, types et 28 tests passent
 
-- [ ] Migration 0012 (supabase/migrations/0012_par_seance_fin.sql), écrite et testée le 29 novembre, montrée à Cloé, PAS appliquée
+- [x] Migration 0012 (supabase/migrations/0012_par_seance_fin.sql), écrite et testée le 29 novembre, appliquée par Cloé le 29 novembre
   - Vide les mots et la station proposés des anciennes colonnes de `seances` (22 séances, copie équipe identique vérifiée en base), seulement si la copie de `seances_equipe` est identique, sinon s'arrête sans rien changer ; garde la station validée (chemin de la cliente) ; index « une série par séance » pour les séries créées depuis le 8 novembre (aucun doublon en base depuis l'ouverture ; les deux séries de juillet et août reprises de Notion restent)
   - Testée sur une base temporaire : 9 vérifications passées ; avec une copie différente, arrêt et rien de changé
   - Code prêt : « Écrire les pratiques » rouvre la série existante de la séance au lieu d'en créer une seconde
-  - [ ] Validation de Cloé, puis application dans Supabase (SQL Editor), puis vérification en base
+  - [x] Vérifiée en base : plus aucune proposition dans `seances` (24 séances), 18 stations validées gardées, `seances_equipe` intacte (22 séances avec mots et station proposés), une seconde série sur une même séance est refusée (essai annulé aussitôt), rien de lisible sans connexion dans `seances_equipe`
 
 ### Section 10 : ne pas construire sans accord
 - [ ] « Le relancer » à côté du retard d'Émilien (dessiné, pas validé)
