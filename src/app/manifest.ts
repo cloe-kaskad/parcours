@@ -13,12 +13,12 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#59114D",
+    background_color: "#FAF6EF",
     theme_color: "#59114D",
     icons: [
-      { src: "/pwa/icone-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/pwa/icone-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/pwa/icone-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      // Favicon du 29 novembre (design/assets/favicon) : le « b. » crème et rouge sur violet.
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
     ],
   };
 }

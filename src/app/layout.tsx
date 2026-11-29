@@ -26,7 +26,6 @@ export const metadata: Metadata = {
       media: `(device-width: ${l}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`,
     })),
   },
-  icons: { apple: "/pwa/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
 

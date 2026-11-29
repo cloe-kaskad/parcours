@@ -411,3 +411,9 @@ Plan et inventaire d'abord ; Cloé a ensuite dit « va le plus loin possible, je
 - [x] Type déduit de l'extension (PDF : Lecture ; le reste : Podcast), corrigeable avec « Modifier ». Type « Vidéo » : lecteur vidéo dans la carte ; sinon lecteur audio (un .mp4 de NotebookLM peut ne contenir que du son).
 - [x] Lecteur sur place dans la carte, côté Cloé (bibliothèque) et côté cliente (« pour toi », médiathèque, « Voir comme elle »). Un PDF reste un lien.
 - [ ] Non essayé pour de vrai (pas d'accès à la base depuis cette session) : build et lint passent ; à vérifier par Cloé avec son fichier, puis côté cliente après partage. Le lien signé du lecteur dure une heure : recharger la page au-delà.
+
+## Favicon, demande du 29 novembre
+- [x] icon.svg, favicon.ico, apple-icon.png dans src/app (conventions Next.js) ; l'ancienne icône iPhone forcée dans layout.tsx retirée pour que apple-icon.png s'applique
+- [x] icon-192.png et icon-512.png dans public, avec le manifeste existant (src/app/manifest.ts) mis à jour : nom « Blocages & Intuition », thème #59114D, fond #FAF6EF. Le « b. » remplace donc aussi l'icône A sur l'écran d'accueil ; l'icône « maskable » d'Android est retirée (le nouveau fichier a des coins arrondis transparents). Les écrans de démarrage iPhone gardent le logo entier sur violet.
+- [x] Vérifié : connexion et espace cliente (cliente de test) pointent vers favicon.ico, icon.svg et apple-icon.png ; l'espace équipe utilise la même mise en page racine, sans icône à part (pas de session équipe ouverte ici)
+- [x] Build, lint, push
