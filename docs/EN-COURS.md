@@ -590,3 +590,10 @@ Inchangées : `/coach` (agenda), `/emilien` (« séances à lire »), `/coach/cl
 - « Prendre une note » est remplacé par la zone « Écrire ici, si tu veux » (même feuille d'écriture).
 - Captures design/captures-refonte/8-exercice-ouvert-390 et -1280 (page d'essai locale, texte inventé, retirée ensuite).
 
+
+## « Reprendre un exercice » dans l'éditeur de pratiques (30 novembre 2026)
+
+- [x] Bouton « Reprendre un exercice » dans l'éditeur des pratiques : les exercices des autres séries de la cliente, par séance (la plus récente d'abord), chacun lisible avant de l'ajouter ; « Ajouter à la fin » le recopie à la fin des pratiques en cours, enregistré tout de suite.
+- [x] La série d'origine ne bouge pas ; le texte recopié se modifie comme le reste. Un filet « --- » en fin d'exercice n'est pas recopié.
+- [x] Vérifié sur la série « Pratiques pour la séance 11 » de Déborah : « Le carnet » ressort entier (1 317 caractères).
+- [x] Captures design/captures-refonte/9-reprendre-exercice-390 et -1280 (page d'essai locale, texte inventé, retirée ensuite), build, lint, push.

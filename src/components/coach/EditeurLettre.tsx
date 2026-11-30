@@ -8,6 +8,50 @@ import { enregistrerAccroche, enregistrerLettre, envoyerLettre } from "@/lib/act
 import { descriptionExercice, lireLettre } from "@/lib/lettre";
 
 type Source = { libelle: string; titre: string; texte: string };
+export type Ancienne = { id: string; libelle: string; exercices: { titre: string; texte: string }[] };
+
+// « Reprendre un exercice » : un exercice d'une autre série de la cliente, recopié à la fin.
+// La série d'origine ne change pas ; le texte recopié se modifie ici comme le reste.
+function Reprendre({ anciens, ajouter }: { anciens: Ancienne[]; ajouter: (titre: string, texte: string) => void }) {
+  const [ouvert, setOuvert] = useState(false);
+  if (!anciens.length) return null;
+  return (
+    <section className="flex flex-col gap-3">
+      <button type="button" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)} className="bouton-fantome inline-flex items-center self-start">
+        {ouvert ? "Fermer" : "Reprendre un exercice"}
+      </button>
+      {ouvert ? (
+        <div className="flex flex-col gap-4">
+          <p className="m-0 text-[14px] text-violet/80">Un exercice déjà écrit pour elle, recopié à la fin de ces pratiques. Tu peux ensuite le modifier ici, l’original ne bouge pas.</p>
+          {anciens.map((a) => (
+            <div key={a.id} className="flex flex-col">
+              <p className="surtitre m-0 pb-1.5 text-violet">{a.libelle}</p>
+              {a.exercices.map((e, i) => (
+                <details key={i} className="group border-t border-violet/15 last:border-b">
+                  <summary className="flex min-h-[48px] cursor-pointer list-none items-center gap-3 py-2.5 [&::-webkit-details-marker]:hidden">
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="font-titre text-[17px] font-semibold leading-[1.15] text-encre">{e.titre}</span>
+                      <span className="text-[14px] text-violet/80">{descriptionExercice(e.texte)}</span>
+                    </span>
+                    <span aria-hidden className="font-titre text-[14px] font-semibold text-violet group-open:rotate-90">→</span>
+                  </summary>
+                  <div className="flex flex-col gap-4 pb-5 pt-1">
+                    <div className="max-h-[360px] overflow-y-auto">
+                      <TexteLettre>{e.texte}</TexteLettre>
+                    </div>
+                    <button type="button" onClick={() => ajouter(e.titre, e.texte)} className="bouton-rouge self-start">
+                      Ajouter à la fin
+                    </button>
+                  </div>
+                </details>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </section>
+  );
+}
 
 function heureLocale() {
   return new Intl.DateTimeFormat("fr-FR", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" }).format(new Date()).replace(":", "h");
@@ -84,6 +128,7 @@ export function EditeurLettre({
   dejaEnvoyee,
   sources,
   accroches,
+  anciens = [],
   apercu,
   surtitre,
   echeance,
@@ -106,6 +151,7 @@ export function EditeurLettre({
   dejaEnvoyee: boolean;
   sources: Source[];
   accroches: Record<string, string>;
+  anciens?: Ancienne[];
 }) {
   const [titre, setTitre] = useState(titreInitial);
   const [contenu, setContenu] = useState(contenuInitial);
@@ -132,6 +178,21 @@ export function EditeurLettre({
     setStatut("modifications en cours…");
     if (minuterie.current) clearTimeout(minuterie.current);
     minuterie.current = setTimeout(() => sauver(t, c), 1500);
+  }
+
+  function ajouterExercice(t: string, texte: string) {
+    const suite = `${contenu.trimEnd()}${contenu.trim() ? "\n\n" : ""}## ${t}\n\n${texte}\n`;
+    setContenu(suite);
+    sauver(titre, suite);
+    setStatut(`« ${t} » ajouté à la fin`);
+    requestAnimationFrame(() => {
+      const el = zone.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(suite.length, suite.length);
+      el.scrollTop = el.scrollHeight;
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
   }
 
   function envoyer(confirme = false) {
@@ -235,6 +296,8 @@ export function EditeurLettre({
             }}
             className="min-h-[320px] w-full resize-y border-t border-violet/20 bg-transparent pt-5 text-[16px] leading-[1.6] text-encre outline-none placeholder:text-encre/45"
           />
+          <Reprendre anciens={anciens} ajouter={ajouterExercice} />
+
           <p className="text-[14px] text-violet/70">Un titre (##) fait un exercice. Une citation (&gt;) ou un paragraphe qui commence par « Pourquoi ça compte » fait un encadré.</p>
 
           <Accroches id={id} prenom={prenom} contenu={contenu} initiales={accroches} />

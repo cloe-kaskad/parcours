@@ -14,7 +14,8 @@ import { creerLettre, retirerLettre } from "@/lib/actions/lettres";
 import { libelleType } from "@/lib/ressources";
 import { entreeSuite, suiteDeSeance } from "@/lib/suite";
 import { createClient } from "@/lib/supabase/server";
-import type { Ressource, RessourceAffectation, Seance } from "@/lib/supabase/types";
+import type { PratiquesSerie, Ressource, RessourceAffectation, Seance } from "@/lib/supabase/types";
+import { lireLettre } from "@/lib/lettre";
 import { titrePropre } from "@/lib/textes";
 
 export const metadata = { title: "Écrire les pratiques" };
@@ -61,13 +62,25 @@ export default async function PageEditeur({ params }: PageProps<"/coach/clientes
   const date = (x: string | null) => (x && !avantOuverture(x) ? jourEtMois(x) : null);
   const texte = seance ? texteSeance(seance) : "";
   const supabase = await createClient();
-  const [epingles, { data: exercices }, { data: toutes }, { data: affectations }, { data: bibliotheque }] = await Promise.all([
+  const [epingles, { data: exercices }, { data: toutes }, { data: affectations }, { data: bibliotheque }, { data: autres }] = await Promise.all([
     epinglesDe(lettre.parcours_id),
     supabase.from("pratiques").select("slug, accroche").eq("serie_id", lettre.id).returns<{ slug: string | null; accroche: string }[]>(),
     supabase.from("seances").select("*").eq("parcours_id", lettre.parcours_id).returns<Seance[]>(),
     lettre.seance_id ? supabase.from("ressources_affectations").select("*, ressources(*)").eq("parcours_id", lettre.parcours_id).eq("seance_id", lettre.seance_id).returns<(RessourceAffectation & { ressources: Ressource | null })[]>() : Promise.resolve({ data: [] as (RessourceAffectation & { ressources: Ressource | null })[] }),
     supabase.from("ressources").select("id, titre").eq("en_attente", false).order("titre").returns<{ id: string; titre: string }[]>(),
+    supabase.from("pratiques_series").select("id, titre, intro, contenu, seance_id, publiee_at, created_at").eq("parcours_id", lettre.parcours_id).neq("id", lettre.id).returns<Pick<PratiquesSerie, "id" | "titre" | "intro" | "contenu" | "seance_id" | "publiee_at" | "created_at">[]>(),
   ]);
+  // « Reprendre un exercice » : les exercices de ses autres séries, la plus récente d'abord.
+  const numeroDe = new Map((toutes ?? []).map((s) => [s.id, s.numero]));
+  const anciens = (autres ?? [])
+    .map((x) => ({ x, numero: x.seance_id ? (numeroDe.get(x.seance_id) ?? null) : null }))
+    .sort((a, b) => (b.numero ?? -1) - (a.numero ?? -1) || b.x.created_at.localeCompare(a.x.created_at))
+    .map(({ x, numero }) => ({
+      id: x.id,
+      libelle: [numero !== null ? `Séance ${numero}` : null, titrePropre(x.titre), x.publiee_at ? null : "brouillon"].filter(Boolean).join(" · "),
+      exercices: lireLettre(x.contenu || x.intro).chapitres.map((c) => ({ titre: c.titre, texte: c.texte.replace(/(?:\n\s*(?:[-*_]\s*){3,})+\s*$/, "").trim() })),
+    }))
+    .filter((a) => a.exercices.length);
   const accroches = Object.fromEntries((exercices ?? []).filter((e) => e.slug).map((e) => [e.slug!, e.accroche]));
 
   // L'échéance vient de la suite, comme partout.
@@ -168,6 +181,7 @@ export default async function PageEditeur({ params }: PageProps<"/coach/clientes
         dejaEnvoyee={Boolean(lettre.publiee_at)}
         sources={sources}
         accroches={accroches}
+        anciens={anciens}
         apercu={`/coach/clientes/${id}/seances/${seanceId}/pratiques/apercu`}
         surtitre={`Étape 4 · pratiques pour la séance ${numeroPour}`}
         echeance={echeance}
