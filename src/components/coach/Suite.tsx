@@ -40,6 +40,7 @@ const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", 
 const jourCourt = (jour: string) => fmt({ day: "numeric", month: "short" }).format(midi(jour)); // « 16 nov. »
 const jourLong = (jour: string) => fmt({ weekday: "long", day: "numeric", month: "long" }).format(midi(jour)); // « lundi 30 novembre »
 const jourLongIso = (iso: string) => fmt({ weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
+const jourHeureIso = (iso: string) => `${jourLongIso(iso)} à ${fmt({ hour: "numeric", minute: "2-digit" }).format(new Date(iso)).replace(":", "h")}`; // « jeudi 10 décembre à 18h30 »
 
 function quand(jour: string, aujourdhui: string) {
   const n = ecartJours(jour, aujourdhui); // jours écoulés depuis « jour »
@@ -308,7 +309,7 @@ export function CarteSeanceSuivante({ suite, aujourdhui, parcoursId }: { suite: 
     <div className="carte-blanche flex flex-col gap-0.5 rounded-[10px] px-4 pb-3.5 pt-3">
       <div className="flex items-center justify-between gap-2.5">
         <span className={titreLigne}>
-          Séance {dateSuivante.numero} · {dateSuivante.date ? jourLongIso(dateSuivante.date) : "date à fixer"}
+          Séance {dateSuivante.numero} · {dateSuivante.date ? jourHeureIso(dateSuivante.date) : "date à fixer"}
         </span>
       </div>
       {echeances.pratiques && !pratiquesFaites ? (

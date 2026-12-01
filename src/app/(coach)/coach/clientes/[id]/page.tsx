@@ -16,7 +16,7 @@ import { enregistrerChemin } from "@/lib/actions/seances";
 import { fixerSeanceSuivante } from "@/lib/actions/suite";
 import { exigerEquipe } from "@/lib/auth";
 import { debutDuParcours } from "@/lib/chemin";
-import { avantOuverture, jourEtMois, jourEtMoisCourt, moisAnnee } from "@/lib/dates";
+import { avantOuverture, jourEtMois, jourEtMoisCourt, moisAnnee, pourInputDateHeure } from "@/lib/dates";
 import { cartesRessources, meteoDuJour } from "@/lib/db/cliente";
 import { chargerVueEquipe, filDe, motsRecurrents, parcoursCliente } from "@/lib/db/coach";
 import { createClient } from "@/lib/supabase/server";
@@ -40,6 +40,7 @@ const ONGLETS: { cle: Onglet; libelle: string }[] = [
 const SUIVI = { a_voir: "à découvrir", commence: "commencé", termine: "terminé" } as const;
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { ...o, timeZone: "Europe/Paris" });
 const jourLong = (d: string) => fmt({ weekday: "long", day: "numeric", month: "long" }).format(new Date(d));
+const heure = (d: string) => fmt({ hour: "numeric", minute: "2-digit" }).format(new Date(d)).replace(":", "h"); // « 18h30 »
 const jourCourtJour = (jour: string) => fmt({ day: "numeric", month: "short" }).format(new Date(`${jour}T12:00:00Z`));
 const surtitre = "font-titre text-[12px] font-semibold uppercase tracking-[0.09em] text-violet";
 const ligneFine = "border-t border-[var(--filet-papier)]";
@@ -146,7 +147,7 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
   const adresseGoogle = estCoach && onglet === "elle" ? ((((await createServiceClient().auth.admin.getUserById(id)).data.user?.identities ?? []).find((i) => i.provider === "google")?.identity_data?.email as string | undefined) ?? null) : null;
 
   // ---- En-tête violet : prénom, prochaine séance, « Voir comme elle », trois onglets.
-  const ligneProchaine = prochaine?.date ? `Séance ${prochaine.numero} · ${jourLong(prochaine.date)}${etat.sousTitre ? ` · ${etat.sousTitre}` : ""}` : `Séance ${etat.prochaine?.numero ?? 1} · date à fixer`;
+  const ligneProchaine = prochaine?.date ? `Séance ${prochaine.numero} · ${jourLong(prochaine.date)} à ${heure(prochaine.date)}${etat.sousTitre ? ` · ${etat.sousTitre}` : ""}` : `Séance ${etat.prochaine?.numero ?? 1} · date à fixer`;
   const entete = (
     <div className="bg-violet px-[22px] pb-5 pt-1.5 text-creme lg:px-20 lg:pb-[30px] lg:pt-[22px]">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
@@ -223,7 +224,28 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
     return (
       <div className="flex flex-col gap-[26px]">
         {derniere.date && prochaine?.date ? (
-          <Frise de={derniere.date} a={prochaine.date} numeroDe={derniere.numero} numeroA={prochaine.numero} aujourdhui={aujourdhui} echeance={suite.echeances.pratiques} pratiquesFaites={etapesFaites(suite, "pratiques")} />
+          <div className="flex flex-col gap-1">
+            <Frise de={derniere.date} a={prochaine.date} numeroDe={derniere.numero} numeroA={prochaine.numero} aujourdhui={aujourdhui} echeance={suite.echeances.pratiques} pratiquesFaites={etapesFaites(suite, "pratiques")} />
+            {/* La date et l'heure de la prochaine séance restent modifiables une fois fixées. Personne n'est prévenu. */}
+            {estCoach && parcours ? (
+              <div className="flex flex-wrap items-center gap-x-3">
+                <span className="text-[14px] text-violet">
+                  Séance {prochaine.numero} : {jourLong(prochaine.date)} à {heure(prochaine.date)}
+                </span>
+                <Depliant classeBouton="inline-flex min-h-[44px] items-center text-[14px] text-violet underline underline-offset-[3px]" libelle="Modifier la date ou l’heure">
+                  <FormAction action={fixerSeanceSuivante} bouton="Enregistrer">
+                    <input type="hidden" name="parcours_id" value={parcours.id} />
+                    <input type="hidden" name="numero" value={prochaine.numero} />
+                    <label className="etiquette">
+                      séance {prochaine.numero}, date et heure
+                      <input type="datetime-local" name="date" required defaultValue={pourInputDateHeure(prochaine.date)} className="champ" />
+                    </label>
+                    <p className="m-0 text-[14px] text-violet/80">Ni email ni notification : c’est toi qui préviens {p}. Son espace affiche la nouvelle date tout de suite.</p>
+                  </FormAction>
+                </Depliant>
+              </div>
+            ) : null}
+          </div>
         ) : estCoach && parcours ? (
           <CarteSeanceSuivante suite={suite} aujourdhui={aujourdhui} parcoursId={parcours.id} />
         ) : null}

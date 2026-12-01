@@ -597,3 +597,10 @@ Inchangées : `/coach` (agenda), `/emilien` (« séances à lire »), `/coach/cl
 - [x] La série d'origine ne bouge pas ; le texte recopié se modifie comme le reste. Un filet « --- » en fin d'exercice n'est pas recopié.
 - [x] Vérifié sur la série « Pratiques pour la séance 11 » de Déborah : « Le carnet » ressort entier (1 317 caractères).
 - [x] Captures design/captures-refonte/9-reprendre-exercice-390 et -1280 (page d'essai locale, texte inventé, retirée ensuite), build, lint, push.
+
+## Modifier la date et l'heure de la prochaine séance depuis la fiche (1er décembre 2026)
+
+- [x] Sous la frise de l'onglet « Maintenant » : « Séance N : jour date à heure », puis « Modifier la date ou l'heure » (date et heure préremplies). Avant, la modification n'existait que tant que la date n'était pas fixée.
+- [x] L'heure s'affiche aussi dans l'en-tête violet et dans la carte « séance suivante ». Le texte WhatsApp ne change pas.
+- [x] Personne n'est prévenu (ni email ni notification) ; l'espace de la cliente suit la nouvelle date.
+- [x] Build, lint, push. Pas de capture : la fiche demande d'être connectée.
