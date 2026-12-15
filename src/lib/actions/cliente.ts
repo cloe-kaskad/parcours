@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { prevenirCloe } from "@/lib/alerte-ecrit";
 import { exigerCliente, texte } from "@/lib/auth";
 import { aujourdhuiParis } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -13,8 +15,8 @@ export async function ecrireCarnet(fd: FormData): Promise<Resultat> {
   if (!contenu) return { ok: false, message: "Il n’y a encore rien d’écrit." };
   const id = texte(fd, "id");
   const supabase = await createClient();
-  const { error } = id
-    ? await supabase.from("journal").update({ contenu }).eq("id", id).eq("cliente_id", profil.id)
+  const { data: nouvelle, error } = id
+    ? await supabase.from("journal").update({ contenu }).eq("id", id).eq("cliente_id", profil.id).select("id").maybeSingle<{ id: string }>()
     : await supabase.from("journal").insert({
         cliente_id: profil.id,
         date: aujourdhuiParis(),
@@ -22,8 +24,10 @@ export async function ecrireCarnet(fd: FormData): Promise<Resultat> {
         pour_prochaine_seance: fd.get("a_aborder") === "on",
         pratique_id: texte(fd, "pratique_id") || null,
         serie_id: texte(fd, "serie_id") || null,
-      });
+      }).select("id").maybeSingle<{ id: string }>();
   if (error) return { ok: false, message: "Ça n’a pas été gardé. Réessaie dans un instant." };
+  // Un nouveau texte prévient Cloé, après la réponse ; corriger un texte existant ne la prévient pas.
+  if (!id && nouvelle) after(() => prevenirCloe({ id: nouvelle.id, clienteId: profil.id, prenom: profil.prenom }));
   revalidatePath("/espace", "layout");
   return { ok: true, message: "Gardé." };
 }
@@ -80,14 +84,15 @@ export async function vocalDepose(chemin: string, duree: number): Promise<Result
       console.error("Transcription du vocal", e instanceof Error ? e.message : e);
     }
   }
-  const { error } = await supabase.from("journal").insert({
+  const { data: nouvelle, error } = await supabase.from("journal").insert({
     cliente_id: profil.id,
     date: aujourdhuiParis(),
     contenu: texteVocal || "(un vocal)",
     audio_path: chemin,
     audio_duree_sec: Math.max(1, Math.min(90, Math.round(duree))),
-  });
+  }).select("id").maybeSingle<{ id: string }>();
   if (error) return { ok: false, message: "Ton vocal n’a pas été gardé. Réessaie dans un instant." };
+  if (nouvelle) after(() => prevenirCloe({ id: nouvelle.id, clienteId: profil.id, prenom: profil.prenom, vocal: true }));
   revalidatePath("/espace", "layout");
   return { ok: true, message: texteVocal ? "Gardé, et écrit dans ton carnet." : "Gardé dans ton carnet." };
 }

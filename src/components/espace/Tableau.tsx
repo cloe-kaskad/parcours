@@ -25,7 +25,7 @@ export type DonneesTableau = {
   chemin: { debut: string | null; stations: Station[]; graine: string };
   prochaine: { date: string | null; point: string | null };
   // null : avant la séance 1, pas de zone pratiques.
-  pratiques: null | { titre: string; enCours: { date: string | null; exercices: Exercice[]; lien: string } | null; relire: { numero: number; lien: string } | null };
+  pratiques: null | { titre: string; enCours: { date: string | null; exercices: Exercice[]; lien: string } | null; relire: { numero: number; lien: string } | null; precedentes: { numero: number; lien: string } | null };
   seances: LigneSeance[];
   notes: { id: string; titre: string; url: string | null }[];
   meteo: { etats: { code: string; libelle: string }[]; etatInitial: string | null; noteInitiale: string; musiques: { etat_code: string; titre: string; artiste: string; url: string }[]; traces: string[] };
@@ -172,7 +172,7 @@ export function Tableau(d: DonneesTableau) {
   ) : p.enCours ? (
     <ZoneLettre entete={prochaine} titre={p.titre} date={p.enCours.date} exercices={p.enCours.exercices} lien={p.enCours.lien} />
   ) : (
-    <ZonePratiquesAttente entete={prochaine} titre={p.titre} relire={p.relire} />
+    <ZonePratiquesAttente entete={prochaine} titre={p.titre} relire={p.relire} precedentes={p.precedentes} />
   );
   const avecSeances = Boolean(p && (d.seances.length || d.notes.length));
 

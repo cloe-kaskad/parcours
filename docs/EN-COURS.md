@@ -1,5 +1,14 @@
 # En cours : reprise de la plateforme parcours (brief du 7 novembre 2026)
 
+## Demandes de Cloé, 14 et 15 décembre 2026
+- [x] Espace de Déborah : ses pratiques pour la séance 12 restent visibles le jour de la séance (code fait, pas encore en ligne)
+- [x] Fiche cliente : ce qu'elle avait écrit pour la séance qui vient d'avoir lieu reste affiché (code fait, pas encore en ligne)
+- [x] Email à Cloé quand une cliente écrit, avec le lien vers la page où lire (code fait, pas encore en ligne ; l'envoi réel reste à essayer)
+- [ ] Cloé peut voir les textes de Déborah (mise en ligne des corrections)
+- [x] Audios des séances d'hier (Déborah et Vanessa), déposés dans le Drive : ajoutés aux séances ; transcription à lancer après la mise en ligne (bouton « Lancer la transcription », la clé Deepgram n'est que dans Vercel)
+- [x] Considérer ces deux séances comme faites (Déborah 12, Vanessa 8)
+- [ ] (réglage PREVENIR_EMILIEN activé dans le code, pas encore en ligne) Email à Émilien dès que chaque transcript est prêt, pour qu'il commence son retour
+
 ## État au 15 novembre 2026, fin de soirée
 
 Aucun email n'est jamais parti vers une cliente. En ligne : https://parcours.amarecherche.fr. Tout le code est poussé sur main (dernier envoi de Cloé le 15 novembre au soir : vitesse et retour de la recherche). Les clientes n'ont pas encore accès à la plateforme (étape 5).

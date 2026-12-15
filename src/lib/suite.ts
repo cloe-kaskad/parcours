@@ -203,15 +203,23 @@ export type EtatCliente = {
   pratiquesAFaire: SerieCliente | null;
 };
 
-// Une séance a eu lieu : marquée faite, ou planifiée et son heure est passée (oubli de la marquer).
-const aEuLieu = (s: SeanceCliente, maintenant: Date) =>
-  s.statut === "faite" || (s.statut === "planifiee" && !!s.date && new Date(s.date).getTime() <= maintenant.getTime());
+// Une séance a eu lieu : marquée faite, ou planifiée et passée (oubli de la marquer).
+// « Passée » dépend du côté :
+//   - équipe : dès son heure de début, pour que Cloé enchaîne sur l'audio ;
+//   - cliente : seulement une fois sa journée finie (à Paris). Le jour de la séance, ses pratiques
+//     restent sous ses yeux, « pour la séance N, aujourd'hui », même après l'heure.
+const aEuLieu = (s: SeanceCliente, maintenant: Date, cote: "cliente" | "equipe") => {
+  if (s.statut === "faite") return true;
+  if (s.statut !== "planifiee" || !s.date) return false;
+  return cote === "equipe" ? new Date(s.date).getTime() <= maintenant.getTime() : jourParis(s.date) < jourParis(maintenant);
+};
 
-export function etatCliente(seances: SeanceCliente[], series: SerieCliente[], maintenant: Date): EtatCliente {
+export function etatCliente(seances: SeanceCliente[], series: SerieCliente[], maintenant: Date, cote: "cliente" | "equipe" = "cliente"): EtatCliente {
+  const aEuLieu_ = (s: SeanceCliente) => aEuLieu(s, maintenant, cote);
   const triees = [...seances].filter((s) => s.statut !== "annulee").sort((a, b) => a.numero - b.numero);
-  const vecues = triees.filter((s) => aEuLieu(s, maintenant));
+  const vecues = triees.filter(aEuLieu_);
   const derniere = vecues.at(-1) ?? null;
-  const suivante = triees.find((s) => !aEuLieu(s, maintenant) && (!derniere || s.numero > derniere.numero)) ?? null;
+  const suivante = triees.find((s) => !aEuLieu_(s) && (!derniere || s.numero > derniere.numero)) ?? null;
   const prochaine = suivante ? { numero: suivante.numero, date: suivante.date } : { numero: (derniere?.numero ?? 0) + 1, date: null };
 
   let sousTitre: string | null = null;

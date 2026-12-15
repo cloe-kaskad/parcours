@@ -114,8 +114,8 @@ export default async function SeanceCoach({ params }: PageProps<"/coach/clientes
       <div className="flex flex-col gap-2.5">
         {audio ? <LecteurAudio src={audio} dureeConnue={seance.audio_duree_sec} /> : null}
         {etatTranscript ? <p className={`m-0 text-[14px] ${enErreur ? "text-rouge" : "text-violet"}`}>{etatTranscript}</p> : null}
-        {enErreur && audio ? (
-          <FormAction action={relancerTranscription} bouton="Relancer la transcription">
+        {audio && !texte && !pdf && !enCours ? (
+          <FormAction action={relancerTranscription} bouton={enErreur ? "Relancer la transcription" : "Lancer la transcription"}>
             <input type="hidden" name="id" value={seance.id} />
           </FormAction>
         ) : null}

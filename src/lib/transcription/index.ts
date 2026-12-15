@@ -12,8 +12,8 @@ import { creerPdfTranscript } from "./pdf";
 const DEEPGRAM = "https://api.deepgram.com/v1/listen?model=nova-3&language=fr&diarize=true&punctuate=true&smart_format=true";
 const SIX_HEURES = 6 * 3600;
 
-// Tant que c'est faux, l'email « transcript prêt » arrive à Cloé, pas à Émilien.
-const PREVENIR_EMILIEN = false;
+// L'email « transcript prêt » part à Émilien (Cloé, 15 décembre 2026). À faux, il arrive à Cloé, marqué « Essai ».
+const PREVENIR_EMILIEN = true as boolean;
 
 const secret = () => process.env.SUPABASE_SERVICE_ROLE_KEY!.trim();
 

@@ -6,7 +6,7 @@ import { Tableau } from "@/components/espace/Tableau";
 import { exigerEquipe } from "@/lib/auth";
 import { debutDuParcours } from "@/lib/chemin";
 import { urlCouverture } from "@/lib/couvertures";
-import { avantOuverture, jourEtMois, jourEtMoisCourt, prochaineSeance } from "@/lib/dates";
+import { avantOuverture, jourEtMois, jourEtMoisCourt } from "@/lib/dates";
 import { cartesRessources, entreesCarnet, mesNotesEmilien, meteoDuJour, monParcours, pratiquesPourProchaine } from "@/lib/db/cliente";
 import { complementFiche } from "@/lib/db/coach";
 import { mediaRessource, origineEntree } from "@/lib/ressources";
@@ -25,9 +25,9 @@ export default async function VoirCommeElle({ params }: PageProps<"/coach/client
   const { profil, seances } = await complementFiche(id, parcours?.id ?? null);
   if (!profil || profil.role !== "cliente") notFound();
   const parNumero = [...seances].reverse();
-  const [{ etats, meteo, traces, musiques }, { etat, enCours }, carnet, cartes, notes] = await Promise.all([
+  const [{ etats, meteo, traces, musiques }, { etat, enCours, precedentes }, carnet, cartes, notes] = await Promise.all([
     meteoDuJour(id),
-    parcours ? pratiquesPourProchaine(parcours.id, id, parNumero) : Promise.resolve({ etat: null, enCours: null }),
+    parcours ? pratiquesPourProchaine(parcours.id, id, parNumero) : Promise.resolve({ etat: null, enCours: null, precedentes: null }),
     entreesCarnet(id, 1),
     parcours ? cartesRessources(parcours.id, id) : Promise.resolve([]),
     mesNotesEmilien(id),
@@ -37,8 +37,9 @@ export default async function VoirCommeElle({ params }: PageProps<"/coach/client
   const lienSeance = (seanceId: string) => (estCoach ? `/coach/clientes/${id}/seances/${seanceId}` : `/emilien/seances/${seanceId}`);
   const faites = parNumero.filter((s) => s.statut === "faite");
   const derniere = faites.at(-1);
-  const prochaine = prochaineSeance(parNumero);
-  const point = derniere && prochaine ? `entre la séance ${derniere.numero} et la séance ${prochaine.numero}` : null;
+  // La prochaine séance et le « point » : le même calcul que la zone pratiques (le jour de la séance, c'est encore elle).
+  const prochaine = etat?.prochaine ?? null;
+  const point = etat?.derniere && prochaine ? `entre la séance ${etat.derniere.numero} et la séance ${prochaine.numero}` : null;
   // Les mêmes règles que chez elle (src/app/(cliente)/espace/page.tsx).
   const avantPremiere = !etat || etat.etat === "avant_premiere";
   const memoire = avantPremiere ? [] : [...faites].reverse().filter((s) => s !== derniere || transcriptPret(s));
@@ -79,6 +80,7 @@ export default async function VoirCommeElle({ params }: PageProps<"/coach/client
                     }
                   : null,
                 relire: aRelire && transcriptPret(aRelire) ? { numero: aRelire.numero, lien: lienSeance(aRelire.id) } : null,
+                precedentes: precedentes ? { numero: precedentes.numero, lien: `/coach/clientes/${id}/seances/${precedentes.seanceId}/pratiques/apercu` } : null,
               }
         }
         seances={memoire.map((s) => ({ id: s.id, numero: s.numero, date: s.date, station: s.station_validee, mots: s.mots_cles, lien: transcriptPret(s) ? lienSeance(s.id) : null }))}

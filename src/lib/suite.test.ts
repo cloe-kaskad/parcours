@@ -192,8 +192,23 @@ describe("côté cliente", () => {
     assert.equal(e.pratiquesAFaire, null);
   });
 
-  it("dès que la séance 8 a eu lieu, les pratiques de la 7 ne sont plus à faire (même si la 8 n'est pas encore marquée faite)", () => {
+  it("le jour de la séance 8, même après l'heure, les pratiques de la 7 restent à faire « aujourd'hui »", () => {
     const e = etatCliente(vanessa, [{ id: "p7", seance_id: "s7", publiee_at: "2026-11-30T09:00:00.000Z" }], le("2026-12-10", "18:00"));
+    assert.equal(e.derniere?.numero, 7);
+    assert.equal(e.etat, "pratiques_recues");
+    assert.equal(e.pratiquesAFaire?.id, "p7");
+    assert.deepEqual(e.prochaine, { numero: 8, date: S8 });
+    assert.equal(e.sousTitre, "aujourd’hui");
+  });
+
+  it("côté équipe, la séance 8 compte comme passée dès son heure (pour enchaîner sur l'audio)", () => {
+    const e = etatCliente(vanessa, [{ id: "p7", seance_id: "s7", publiee_at: "2026-11-30T09:00:00.000Z" }], le("2026-12-10", "18:00"), "equipe");
+    assert.equal(e.derniere?.numero, 8);
+    assert.equal(e.etat, "en_attente");
+  });
+
+  it("le lendemain de la séance 8, les pratiques de la 7 ne sont plus à faire (même si la 8 n'est pas encore marquée faite)", () => {
+    const e = etatCliente(vanessa, [{ id: "p7", seance_id: "s7", publiee_at: "2026-11-30T09:00:00.000Z" }], le("2026-12-11", "09:00"));
     assert.equal(e.derniere?.numero, 8);
     assert.equal(e.etat, "en_attente");
     assert.deepEqual(e.prochaine, { numero: 9, date: null });

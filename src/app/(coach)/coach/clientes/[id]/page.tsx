@@ -132,7 +132,7 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
   const lienPreparer = (s: { id: string }) => `/coach/clientes/${id}/seances/${s.id}/preparer`;
 
   // L'état de l'intervalle en cours : le même calcul que celui de la cliente.
-  const etat = etatCliente(parNumero, seriesIds ?? [], maintenant);
+  const etat = etatCliente(parNumero, seriesIds ?? [], maintenant, "equipe");
   const derniere = etat.derniere ? parNumero.find((s) => s.id === etat.derniere!.id)! : null;
   const prochaine = etat.prochaine ? (parNumero.find((s) => s.numero === etat.prochaine!.numero && s.statut !== "annulee") ?? null) : null;
   const suiteDe = (s: Seance): Suite => {
@@ -210,6 +210,26 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
       );
     }
     const ecrits = etat.prochaine ? ecritsAvant(etat.prochaine.numero, parNumero, seriesIds ?? [], [...(journal ?? [])].reverse()).reverse() : [];
+    // Ce qu'elle avait écrit pour la séance qui vient d'avoir lieu : reste sous les yeux tant que son suivi n'est pas fini
+    // (sinon, dès l'heure de la séance passée, ses écrits quittaient la fiche alors qu'on en a besoin pour la suite).
+    const ecritsPourDerniere = suite.toutFait ? [] : ecritsAvant(derniere.numero, parNumero, seriesIds ?? [], [...(journal ?? [])].reverse()).reverse();
+    const listeEcrits = (liste: typeof ecrits, marquerNouveaux: boolean) => (
+      <>
+        {liste.slice(0, 2).map((e) => (
+          <VoixCliente key={e.id} prenom={p} date={avantOuverture(e.created_at) ? null : jourEtMois(e.created_at)} texte={e.contenu} aAborder={e.pour_prochaine_seance} nouveau={marquerNouveaux && estCoach && e.vu_par_coach_at === null} compact />
+        ))}
+        {liste.length > 2 ? (
+          <details className="group flex flex-col">
+            <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center text-[14px] text-violet underline underline-offset-[3px] group-open:hidden">Tout lire</summary>
+            <div className="flex flex-col gap-2.5">
+              {liste.slice(2).map((e) => (
+                <VoixCliente key={e.id} prenom={p} date={avantOuverture(e.created_at) ? null : jourEtMois(e.created_at)} texte={e.contenu} aAborder={e.pour_prochaine_seance} compact />
+              ))}
+            </div>
+          </details>
+        ) : null}
+      </>
+    );
     const prepa = prochaine ? objets.get(prochaine.id)?.preparation : null;
     const envoyee = od.lettre;
     const liens = estCoach
@@ -274,7 +294,7 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
           )}
         </div>
 
-        <section className="flex flex-col" aria-labelledby="dici">
+        <section id="ecrits" className="flex scroll-mt-20 flex-col" aria-labelledby="dici">
           <h2 id="dici" className={`${surtitre} pb-2.5`}>
             D’ici la séance {etat.prochaine?.numero}
           </h2>
@@ -284,25 +304,20 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
               {ecrits.length > 2 ? <span className="text-[14px] text-violet">{ecrits.length} textes</span> : null}
             </div>
             {ecrits.length ? (
-              <>
-                {ecrits.slice(0, 2).map((e) => (
-                  <VoixCliente key={e.id} prenom={p} date={avantOuverture(e.created_at) ? null : jourEtMois(e.created_at)} texte={e.contenu} aAborder={e.pour_prochaine_seance} nouveau={estCoach && e.vu_par_coach_at === null} compact />
-                ))}
-                {ecrits.length > 2 ? (
-                  <details className="group flex flex-col">
-                    <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center text-[14px] text-violet underline underline-offset-[3px] group-open:hidden">Tout lire</summary>
-                    <div className="flex flex-col gap-2.5">
-                      {ecrits.slice(2).map((e) => (
-                        <VoixCliente key={e.id} prenom={p} date={avantOuverture(e.created_at) ? null : jourEtMois(e.created_at)} texte={e.contenu} aAborder={e.pour_prochaine_seance} compact />
-                      ))}
-                    </div>
-                  </details>
-                ) : null}
-              </>
+              listeEcrits(ecrits, true)
             ) : (
               <p className="m-0 text-[14px] text-violet">rien pour l’instant</p>
             )}
           </div>
+          {ecritsPourDerniere.length ? (
+            <div className={`flex flex-col gap-2.5 pb-4 pt-3 ${ligneFine}`}>
+              <div className="flex items-center justify-between">
+                <span className="font-titre text-[17px] font-semibold leading-[1.15] text-encre">Ce qu’elle avait écrit pour la séance {derniere.numero}</span>
+                {ecritsPourDerniere.length > 2 ? <span className="text-[14px] text-violet">{ecritsPourDerniere.length} textes</span> : null}
+              </div>
+              {listeEcrits(ecritsPourDerniere, true)}
+            </div>
+          ) : null}
           {estCoach && prochaine ? (
             <Link href={lienPreparer(prochaine)} className={`flex min-h-[56px] items-center gap-3 py-2.5 ${ligneFine}`}>
               <span className="flex flex-1 flex-col gap-0.5">

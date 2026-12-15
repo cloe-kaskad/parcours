@@ -5,7 +5,7 @@ import { Tableau } from "@/components/espace/Tableau";
 import { exigerCliente } from "@/lib/auth";
 import { debutDuParcours } from "@/lib/chemin";
 import { urlCouverture } from "@/lib/couvertures";
-import { avantOuverture, jourEtMois, jourEtMoisCourt, prochaineSeance } from "@/lib/dates";
+import { avantOuverture, jourEtMois, jourEtMoisCourt } from "@/lib/dates";
 import { cartesRessources, entreesCarnet, mesNotesEmilien, mesSeances, meteoDuJour, monParcours, pratiquesPourProchaine } from "@/lib/db/cliente";
 import { mediaRessource, origineEntree } from "@/lib/ressources";
 import type { Seance } from "@/lib/supabase/types";
@@ -20,9 +20,9 @@ export default async function MonEspace() {
   const profil = await exigerCliente();
   const parcours = await monParcours(profil.id);
   const seances = parcours ? await mesSeances(parcours.id) : [];
-  const [{ etats, meteo, traces, musiques }, { etat, enCours }, carnet, cartes, notes] = await Promise.all([
+  const [{ etats, meteo, traces, musiques }, { etat, enCours, precedentes }, carnet, cartes, notes] = await Promise.all([
     meteoDuJour(profil.id),
-    parcours ? pratiquesPourProchaine(parcours.id, profil.id, seances) : Promise.resolve({ etat: null, enCours: null }),
+    parcours ? pratiquesPourProchaine(parcours.id, profil.id, seances) : Promise.resolve({ etat: null, enCours: null, precedentes: null }),
     entreesCarnet(profil.id, 1),
     parcours ? cartesRessources(parcours.id, profil.id) : Promise.resolve([]),
     mesNotesEmilien(profil.id),
@@ -30,8 +30,9 @@ export default async function MonEspace() {
 
   const faites = seances.filter((s) => s.statut === "faite");
   const derniere = faites.at(-1);
-  const prochaine = prochaineSeance(seances);
-  const point = derniere && prochaine ? `entre la séance ${derniere.numero} et la séance ${prochaine.numero}` : null;
+  // La prochaine séance et le « point » : le même calcul que la zone pratiques (le jour de la séance, c'est encore elle).
+  const prochaine = etat?.prochaine ?? null;
+  const point = etat?.derniere && prochaine ? `entre la séance ${etat.derniere.numero} et la séance ${prochaine.numero}` : null;
   // Mémoire (« tes séances ») : toutes les séances passées, la plus récente en tête ; la dernière dès que son transcript est prêt.
   // Avant la séance 1 : ni zone pratiques, ni mémoire.
   const avantPremiere = !etat || etat.etat === "avant_premiere";
@@ -61,6 +62,7 @@ export default async function MonEspace() {
                     }
                   : null,
                 relire: seanceARelire && transcriptPret(seanceARelire) ? { numero: seanceARelire.numero, lien: `/espace/seance/${seanceARelire.id}` } : null,
+                precedentes: precedentes ? { numero: precedentes.numero, lien: `/espace/pratiques/${precedentes.serieId}` } : null,
               }
         }
         seances={memoire.map((s) => ({ id: s.id, numero: s.numero, date: s.date, station: s.station_validee, mots: s.mots_cles, lien: transcriptPret(s) ? `/espace/seance/${s.id}` : null }))}

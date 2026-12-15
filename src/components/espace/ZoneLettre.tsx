@@ -58,7 +58,9 @@ function EnTeteCarte({ children }: { children: React.ReactNode }) {
 
 // L'état d'attente de la même zone (maquettes A-dashboard-attente) : le même titre, une phrase,
 // et « Relire ta séance N » si le transcript est prêt. Pas de liste, pas de bouton rouge.
-export function ZonePratiquesAttente({ titre, relire, entete }: { titre: string; relire: { numero: number; lien: string } | null; entete?: React.ReactNode }) {
+type Lien = { numero: number; lien: string } | null;
+
+export function ZonePratiquesAttente({ titre, relire, precedentes, entete }: { titre: string; relire: Lien; precedentes?: Lien; entete?: React.ReactNode }) {
   return (
     <Papier className="flex flex-col gap-3.5 px-6 pb-[26px] pt-[30px] md:gap-4 md:px-11 md:pb-9 md:pt-10">
       {entete ? <EnTeteCarte>{entete}</EnTeteCarte> : null}
@@ -67,6 +69,11 @@ export function ZonePratiquesAttente({ titre, relire, entete }: { titre: string;
       {relire ? (
         <Link href={relire.lien} className="t-action inline-flex min-h-[44px] items-center self-start text-[16px] text-violet">
           Relire ta séance {relire.numero} →
+        </Link>
+      ) : null}
+      {precedentes ? (
+        <Link href={precedentes.lien} className="t-action inline-flex min-h-[44px] items-center self-start text-[16px] text-violet">
+          Retrouver tes pratiques pour la séance {precedentes.numero} →
         </Link>
       ) : null}
     </Papier>

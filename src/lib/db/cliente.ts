@@ -46,13 +46,19 @@ export async function pratiquesPourProchaine(parcoursId: string, clienteId: stri
     .returns<PratiquesSerie[]>();
   const etat = etatCliente(seances, series ?? [], maintenant);
   const lettre = etat.pratiquesAFaire ? (series ?? []).find((x) => x.id === etat.pratiquesAFaire!.id)! : null;
-  if (!lettre) return { etat, enCours: null };
+  if (!lettre) {
+    // En attente : celles qu'elle vient de faire (pour la dernière séance vécue) restent à un clic.
+    const d = etat.derniere;
+    const avant = d ? [...seances].filter((s) => s.statut !== "annulee" && s.numero < d.numero).sort((a, b) => b.numero - a.numero)[0] : undefined;
+    const serie = avant ? (series ?? []).find((x) => x.seance_id === avant.id) : undefined;
+    return { etat, enCours: null, precedentes: serie && d ? { numero: d.numero, serieId: serie.id, seanceId: avant!.id } : null };
+  }
   const { data: exercices } = await supabase.from("pratiques").select("*").eq("serie_id", lettre.id).order("ordre").returns<Pratique[]>();
   const ids = (exercices ?? []).map((e) => e.id);
   const { data: notes } = ids.length
     ? await supabase.from("journal").select("pratique_id").eq("cliente_id", clienteId).in("pratique_id", ids).returns<{ pratique_id: string }[]>()
     : { data: [] };
-  return { etat, enCours: { lettre, exercices: exercices ?? [], ecrits: new Set((notes ?? []).map((n) => n.pratique_id)) } };
+  return { etat, enCours: { lettre, exercices: exercices ?? [], ecrits: new Set((notes ?? []).map((n) => n.pratique_id)) }, precedentes: null };
 }
 
 export async function mesRessources(parcoursId: string, clienteId: string) {
