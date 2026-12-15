@@ -40,13 +40,18 @@ export async function marquerAAborder(id: string, valeur: boolean) {
   revalidatePath("/espace", "layout");
 }
 
-export async function changerSuiviRessource(affectationId: string, statut: "a_voir" | "commence" | "termine") {
+export async function changerSuiviRessource(affectationId: string, statut: "a_voir" | "commence" | "termine"): Promise<Resultat> {
   const profil = await exigerCliente();
   const supabase = await createClient();
-  await supabase
+  const { error } = await supabase
     .from("ressources_suivi")
     .upsert({ affectation_id: affectationId, cliente_id: profil.id, statut }, { onConflict: "affectation_id,cliente_id" });
+  if (error) {
+    console.error("Suivi de ressource", affectationId, error.message);
+    return { ok: false, message: "Ça n’a pas été enregistré. Réessaie dans un instant." };
+  }
   revalidatePath("/espace", "layout");
+  return { ok: true, message: "Enregistré." };
 }
 
 // Météo du jour : un état parmi les 7, un mot facultatif. Une ligne par jour, modifiable.
