@@ -321,6 +321,9 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
               {listeEcrits(ecritsPourDerniere, true)}
             </div>
           ) : null}
+          <Link href={`/coach/clientes/${id}/carnet`} className="inline-flex min-h-[44px] items-center self-start font-titre text-[14px] font-semibold text-violet">
+            Tout son carnet →
+          </Link>
           {estCoach && prochaine ? (
             <Link href={lienPreparer(prochaine)} className={`flex min-h-[56px] items-center gap-3 py-2.5 ${ligneFine}`}>
               <span className="flex flex-1 flex-col gap-0.5">

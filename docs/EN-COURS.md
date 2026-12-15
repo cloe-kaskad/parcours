@@ -10,7 +10,9 @@
 - [x] Bouton « Lancer la transcription » directement sur la fiche et à l'étape 2 de la page séance (Cloé ne le trouvait pas)
 - [x] Email à Émilien dès que chaque transcript est prêt : partis le 15 décembre à 15 h 19 et 15 h 20 (Vanessa 8, Déborah 12)
 - [x] PDF du transcript réparé (numéro de page placé depuis le haut, prénom jamais seul en bas de page ; même correction dans le bilan) et quatre PDF manquants déposés (Déborah 11 et 12, Vanessa 7 et 8)
-- [ ] Vanessa 8 : le son s'arrête net vers 1 h 10 dans le fichier du Drive, en pleine phrase ; voir si Cloé a un autre enregistrement de la fin
+- [x] Vanessa 8 : le son s'arrête net vers 1 h 10, en pleine phrase ; Cloé n'a pas d'autre enregistrement. Le passage sur Jérémy est bien dans le transcript (39 min 25 à 1 h 02 environ)
+- [x] Vue « comme elle » : « Tout le carnet » ouvre le carnet complet de la cliente, en lecture seule (lien aussi sur la fiche, « Tout son carnet »)
+- [x] Vanessa 8 : mettre au propre les souvenirs de Cloé sur la fin non enregistrée (10 à 12 min)
 
 ## État au 15 novembre 2026, fin de soirée
 

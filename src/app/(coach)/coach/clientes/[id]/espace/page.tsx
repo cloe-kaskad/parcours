@@ -90,7 +90,7 @@ export default async function VoirCommeElle({ params }: PageProps<"/coach/client
         ressources={cartes.map(({ a, r, lien, statut }) => (
           <CarteRessource key={a.id} lectureSeule affectationId={a.id} type={r.type} titre={r.titre} auteur={r.auteur} mot={a.pourquoi} image={r.image_url} lien={lien} media={mediaRessource(r, lien)} statut={statut} />
         ))}
-        liens={{ carnet: `/coach/clientes/${id}`, ressources: `/coach/clientes/${id}?onglet=elle` }}
+        liens={{ carnet: `/coach/clientes/${id}/carnet`, ressources: `/coach/clientes/${id}?onglet=elle` }}
       />
     </>
   );
