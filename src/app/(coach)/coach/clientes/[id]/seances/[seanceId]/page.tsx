@@ -108,13 +108,16 @@ export default async function SeanceCoach({ params }: PageProps<"/coach/clientes
   const deposerAudio = <DepotFichier genre="audio" cible={seance.id} accept={ACCEPT_AUDIO} titre="Déposer l’audio" aide="glisser ici, ou choisir un fichier depuis le téléphone" apres={audioDepose.bind(null, seance.id)} />;
   const etatTranscript = enCours ? "transcription en cours, reviens dans quelques minutes" : enErreur ? "la transcription n’a pas abouti" : null;
 
+  const transcriptionALancer = audio && !texte && !pdf ? { seanceId: seance.id, etat: enCours ? ("en_cours" as const) : enErreur ? ("erreur" as const) : ("a_lancer" as const) } : null;
+  const motsStation = <MotsStation id={seance.id} valides={seance.mots_cles} station={seance.station_validee} proposes={seance.mots_proposes} stationProposee={seance.station_proposee} prenom={p} />;
   // Ce qui se déplie sous chaque étape de la suite.
   const details = {
     audio: (
       <div className="flex flex-col gap-2.5">
         {audio ? <LecteurAudio src={audio} dureeConnue={seance.audio_duree_sec} /> : null}
         {etatTranscript ? <p className={`m-0 text-[14px] ${enErreur ? "text-rouge" : "text-violet"}`}>{etatTranscript}</p> : null}
-        {audio && !texte && !pdf && !enCours ? (
+        {/* Tant que les mots sont à poser, le bouton est sur l'étape 2, ouverte juste en dessous. */}
+        {audio && !texte && !pdf && !enCours && seance.mots_cles.length ? (
           <FormAction action={relancerTranscription} bouton={enErreur ? "Relancer la transcription" : "Lancer la transcription"}>
             <input type="hidden" name="id" value={seance.id} />
           </FormAction>
@@ -127,7 +130,8 @@ export default async function SeanceCoach({ params }: PageProps<"/coach/clientes
         ) : null}
       </div>
     ),
-    mots: faite ? <MotsStation id={seance.id} valides={seance.mots_cles} station={seance.station_validee} proposes={seance.mots_proposes} stationProposee={seance.station_proposee} prenom={p} /> : null,
+    // Sans transcript, le geste est de le lancer ; poser les mots à la main reste possible, replié.
+    mots: !faite ? null : transcriptionALancer && !seance.mots_cles.length ? <PlusDe libelle="poser les mots à la main">{motsStation}</PlusDe> : motsStation,
     retour: ecritsRetour.length ? (
       <div className="flex flex-col gap-2">
         {ecritsRetour.map((r, i) => (
@@ -276,6 +280,7 @@ export default async function SeanceCoach({ params }: PageProps<"/coach/clientes
                   prenom={p}
                   aujourdhui={aujourdhui}
                   mots={{ valides: seance.mots_cles, proposes: seance.mots_proposes }}
+                  transcription={transcriptionALancer}
                   serieId={envoyee?.id ?? null}
                   // Audio et trois mots : le geste est dans la carte ouverte (dépôt, validation), pas de lien en plus.
                   liens={{

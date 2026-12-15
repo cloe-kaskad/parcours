@@ -325,6 +325,7 @@ export type ObjetsSeance = {
   audio: string | null;
   pdf: string | null;
   enCours: boolean;
+  transcriptionEnErreur: boolean;
   retours: (Retour & { pdf: string | null })[];
   monRetour: Retour | null;
   preparation: { contenu: string; pdf: string | null } | null;
@@ -381,6 +382,7 @@ export async function chargerVueEquipe(clienteId: string, moi: Profile, marquer 
         audio,
         pdf,
         enCours: statut === "en_cours" || statut === "en_attente",
+        transcriptionEnErreur: statut === "erreur",
         retours: retoursPdf,
         monRetour: lesRetours.find((r) => r.auteur_id === moi.id) ?? null,
         preparation: prep && (prep.contenu.trim() || prepPdf) ? { contenu: prep.contenu, pdf: prepPdf } : null,

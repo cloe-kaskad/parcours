@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CopierWhatsapp } from "@/components/coach/CopierWhatsapp";
 import { Depliant, FormAction } from "@/components/coach/interactifs";
+import { relancerTranscription } from "@/lib/actions/seances";
 import { fixerSeanceSuivante } from "@/lib/actions/suite";
 import { pourInputDateHeure } from "@/lib/dates";
 import { ecartJours, type CleEtape, type Etape, type Suite as EtatSuite } from "@/lib/suite";
@@ -24,6 +25,8 @@ export type ProprietesSuite = {
   details?: Partial<Record<CleEtape, ReactNode>>;
   // Étape 2 : les mots validés, sinon proposés.
   mots?: { valides: string[]; proposes: string[] };
+  // Étape 2, tant qu'il n'y a pas de transcript : l'audio est là, il reste à le transcrire (ou c'est en cours).
+  transcription?: { seanceId: string; etat: "a_lancer" | "en_cours" | "erreur" } | null;
   // Étape 5 : la série à marquer « prévenue ».
   serieId?: string | null;
   // Émilien : la suite se lit, sans les gestes de Cloé (ni texte à copier, ni boutons).
@@ -74,6 +77,10 @@ function precision(e: Etape, p: ProprietesSuite): string | null {
     case "audio":
       return e.echeance ? `attendu au plus tard le ${jourLong(e.echeance)}` : null;
     case "mots":
+      if (p.transcription && !p.mots?.proposes.length) {
+        if (p.transcription.etat === "en_cours") return "transcription en cours, les mots seront proposés ensuite";
+        return p.transcription.etat === "erreur" ? "la transcription n’a pas abouti" : "l’audio est là, il reste à le transcrire : les mots seront proposés ensuite";
+      }
       return p.mots?.proposes.length ? `proposés : ${p.mots.proposes.join(", ")}` : "à poser depuis le transcript";
     case "retour":
       return e.echeance ? `attendu ${jourLong(e.echeance)}` : "on attend Émilien";
@@ -172,7 +179,9 @@ function CarteRetard({ e, p }: { e: Etape; p: ProprietesSuite }) {
 
 // L'étape ouverte : la seule dépliée, avec le seul bouton rouge.
 function CarteOuverte({ e, p }: { e: Etape; p: ProprietesSuite }) {
-  const a = p.lectureSeule ? null : action(e, p);
+  const t = e.cle === "mots" && !p.lectureSeule ? (p.transcription ?? null) : null;
+  // Sans transcript, l'action de l'étape 2 est de le lancer, pas de poser les mots.
+  const a = p.lectureSeule || t ? null : action(e, p);
   const texte = precision(e, p);
   return (
     <div className={`my-2.5 flex flex-col gap-3 rounded-[10px] border-2 bg-carte px-4 pb-[18px] pt-4 ${e.etat === "en_retard" ? "border-rouge" : "border-violet"}`}>
@@ -186,6 +195,11 @@ function CarteOuverte({ e, p }: { e: Etape; p: ProprietesSuite }) {
         <div className="pl-[34px]">
           <CopierWhatsapp texte={texteWhatsapp(p.prenom, p.suite.dateSuivante.date)} serieId={p.serieId ?? null} prenom={p.prenom} />
         </div>
+      ) : null}
+      {t && t.etat !== "en_cours" ? (
+        <FormAction action={relancerTranscription} bouton={t.etat === "erreur" ? "Relancer la transcription" : "Lancer la transcription"} rouge className="pl-[34px]">
+          <input type="hidden" name="id" value={t.seanceId} />
+        </FormAction>
       ) : null}
       {p.details?.[e.cle] ? <div className="pl-[34px]">{p.details[e.cle]}</div> : null}
       {a ? (

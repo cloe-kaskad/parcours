@@ -18,7 +18,7 @@ import { exigerEquipe } from "@/lib/auth";
 import { debutDuParcours } from "@/lib/chemin";
 import { avantOuverture, jourEtMois, jourEtMoisCourt, moisAnnee, pourInputDateHeure } from "@/lib/dates";
 import { cartesRessources, meteoDuJour } from "@/lib/db/cliente";
-import { chargerVueEquipe, filDe, motsRecurrents, parcoursCliente } from "@/lib/db/coach";
+import { chargerVueEquipe, filDe, motsRecurrents, parcoursCliente, texteSeance } from "@/lib/db/coach";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { ecartJours, ecritsAvant, entreeSuite, etatCliente, jourParis, ligneSuite, suiteDeSeance, type Suite } from "@/lib/suite";
@@ -240,7 +240,10 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
           ...(!envoyee ? { pratiques: `${lienSeance(derniere)}/pratiques` } : {}),
         }
       : {};
-    const proprietes = { suite, numero: derniere.numero, prenom: p, aujourdhui, liens, lectureSeule: !estCoach, serieId: envoyee?.id ?? null, mots: { valides: derniere.mots_cles, proposes: derniere.mots_proposes } };
+    // L'audio est déposé, sans transcript : la fiche propose de lancer la transcription.
+    const sansTranscript = Boolean(derniere.audio_path) && !texteSeance(derniere) && !derniere.transcript_pdf_path;
+    const transcription = sansTranscript ? { seanceId: derniere.id, etat: od.enCours ? ("en_cours" as const) : od.transcriptionEnErreur ? ("erreur" as const) : ("a_lancer" as const) } : null;
+    const proprietes = { suite, transcription, numero: derniere.numero, prenom: p, aujourdhui, liens, lectureSeule: !estCoach, serieId: envoyee?.id ?? null, mots: { valides: derniere.mots_cles, proposes: derniere.mots_proposes } };
     return (
       <div className="flex flex-col gap-[26px]">
         {derniere.date && prochaine?.date ? (
