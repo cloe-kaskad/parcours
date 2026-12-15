@@ -1,5 +1,5 @@
 import path from "node:path";
-import { Document, Font, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Font, Page, renderToBuffer, StyleSheet, Text } from "@react-pdf/renderer";
 
 // Le PDF du transcript : ivoire et Lora, le même esprit que les notes d'Émilien.
 const fichier = (nom: string) => path.join(process.cwd(), "node_modules/@fontsource/lora/files", nom);
@@ -23,8 +23,9 @@ const s = StyleSheet.create({
   titre: { fontSize: 26, fontWeight: 600, lineHeight: 1.1 },
   date: { fontSize: 11, fontStyle: "italic", marginTop: 6, marginBottom: 30 },
   tour: { marginBottom: 12 },
-  voix: { fontSize: 8.5, fontWeight: 600, marginBottom: 2 },
-  numero: { position: "absolute", bottom: 32, left: 0, right: 0, textAlign: "center", fontSize: 8.5 },
+  voix: { fontSize: 8.5, fontWeight: 600 },
+  // Placé depuis le haut (A4 : 842 points) : avec « bottom », @react-pdf échoue sur les documents de plusieurs pages (« unsupported number »).
+  numero: { position: "absolute", top: 796, left: 0, right: 0, textAlign: "center", fontSize: 8.5 },
 });
 
 export type TourPdf = { locuteur: string; texte: string; cliente: boolean };
@@ -39,10 +40,11 @@ export async function creerPdfTranscript({ prenom, numero, date, tours }: { pren
         </Text>
         <Text style={s.date}>{date ?? " "}</Text>
         {tours.map((t, i) => (
-          <View key={i} style={s.tour}>
-            <Text style={[s.voix, t.cliente ? { color: BRIQUE } : {}]}>{t.locuteur}</Text>
-            <Text style={t.cliente ? { color: BRIQUE } : {}}>{t.texte}</Text>
-          </View>
+          // Le prénom et son texte dans un même bloc : le prénom ne reste jamais seul en bas d'une page.
+          <Text key={i} style={t.cliente ? [s.tour, { color: BRIQUE }] : s.tour} orphans={2} widows={2}>
+            <Text style={s.voix}>{`${t.locuteur}\n`}</Text>
+            {t.texte}
+          </Text>
         ))}
         <Text style={s.numero} render={({ pageNumber }) => `${pageNumber}`} fixed />
       </Page>

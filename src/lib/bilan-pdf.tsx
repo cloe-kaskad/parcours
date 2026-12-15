@@ -26,7 +26,8 @@ const s = StyleSheet.create({
   ligne: { marginBottom: 6 },
   parole: { marginBottom: 10, paddingLeft: 10, borderLeftWidth: 2, borderLeftColor: "#F7BECA" },
   date: { fontSize: 9, fontStyle: "italic", color: VIOLET },
-  numero: { position: "absolute", bottom: 32, left: 0, right: 0, textAlign: "center", fontSize: 8.5 },
+  // Placé depuis le haut (A4 : 842 points) : avec « bottom », @react-pdf échoue sur les documents de plusieurs pages (« unsupported number »).
+  numero: { position: "absolute", top: 796, left: 0, right: 0, textAlign: "center", fontSize: 8.5 },
 });
 
 export async function creerPdfBilan(b: Bilan) {
