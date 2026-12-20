@@ -100,7 +100,7 @@ export function Preparation({ seanceId, initial, date }: { seanceId: string; ini
 export function CopierDossier({ dossier, fantome = false }: { dossier: string; fantome?: boolean }) {
   const [etat, setEtat] = useState<"" | "copie" | "echec">("");
   return (
-    <div className="flex flex-col items-start gap-1.5">
+    <div id="copier-dossier" className="flex scroll-mt-24 flex-col items-start gap-1.5">
       <button
         type="button"
         className={fantome ? "bouton-fantome" : "pilule pilule-rouge min-h-[44px]"}

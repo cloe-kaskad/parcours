@@ -238,6 +238,7 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
           mots: `${lienSeance(derniere)}`,
           prevenir: `${lienSeance(derniere)}`,
           ...(!envoyee ? { pratiques: `${lienSeance(derniere)}/pratiques` } : {}),
+          ...(prochaine ? { preparer: lienPreparer(prochaine) } : {}),
         }
       : {};
     // L'audio est déposé, sans transcript : la fiche propose de lancer la transcription.

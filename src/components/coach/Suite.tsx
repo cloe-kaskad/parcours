@@ -207,6 +207,12 @@ function CarteOuverte({ e, p }: { e: Etape; p: ProprietesSuite }) {
           {a.libelle}
         </Link>
       ) : null}
+      {/* Avant d’écrire les pratiques : le dossier pour Claude (retour d’Émilien, transcript, carnet), sur la page de préparation. */}
+      {e.cle === "pratiques" && p.liens?.preparer && !p.lectureSeule ? (
+        <Link href={`${p.liens.preparer}#copier-dossier`} className="ml-[34px] inline-flex min-h-[44px] items-center self-start font-titre text-[15px] font-semibold text-violet underline underline-offset-[3px]">
+          Copier le dossier pour Claude
+        </Link>
+      ) : null}
     </div>
   );
 }
