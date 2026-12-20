@@ -23,7 +23,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { ecartJours, ecritsAvant, entreeSuite, etatCliente, jourParis, ligneSuite, suiteDeSeance, type Suite } from "@/lib/suite";
 import type { JournalEntree, Seance } from "@/lib/supabase/types";
-import { titrePropre } from "@/lib/textes";
+import { texteRetour } from "@/lib/retour";
+import { extrait, minutesDeLecture, titrePropre } from "@/lib/textes";
 
 export const metadata = { title: "Fiche" };
 
@@ -244,7 +245,25 @@ export default async function Fiche({ params, searchParams }: PageProps<"/coach/
     // L'audio est déposé, sans transcript : la fiche propose de lancer la transcription.
     const sansTranscript = Boolean(derniere.audio_path) && !texteSeance(derniere) && !derniere.transcript_pdf_path;
     const transcription = sansTranscript ? { seanceId: derniere.id, etat: od.enCours ? ("en_cours" as const) : od.transcriptionEnErreur ? ("erreur" as const) : ("a_lancer" as const) } : null;
-    const proprietes = { suite, transcription, numero: derniere.numero, prenom: p, aujourdhui, liens, lectureSeule: !estCoach, serieId: envoyee?.id ?? null, mots: { valides: derniere.mots_cles, proposes: derniere.mots_proposes } };
+    // Le retour d'Émilien se déplie sur la fiche : sa phrase clé ou son début, et un lien qui l'ouvre en grand sur la page séance.
+    const retoursEcrits = od.retours.filter((r) => r.contenu.trim());
+    const details = retoursEcrits.length
+      ? {
+          retour: (
+            <div className="flex flex-col gap-2">
+              {retoursEcrits.map((r, i) => (
+                <div key={r.id} className="flex flex-col gap-1">
+                  <p className="m-0 text-[16px] leading-[1.6] text-encre">{r.phrase_cle?.trim() || extrait(texteRetour(r), 240)}</p>
+                  <Link href={`${lienSeance(derniere)}#lire-emilien-${i}`} className="aller self-start text-violet">
+                    Lire le retour en entier · {minutesDeLecture(texteRetour(r))} min →
+                  </Link>
+                </div>
+              ))}
+            </div>
+          ),
+        }
+      : undefined;
+    const proprietes = { suite, transcription, details, numero: derniere.numero, prenom: p, aujourdhui, liens, lectureSeule: !estCoach, serieId: envoyee?.id ?? null, mots: { valides: derniere.mots_cles, proposes: derniere.mots_proposes } };
     return (
       <div className="flex flex-col gap-[26px]">
         {derniere.date && prochaine?.date ? (

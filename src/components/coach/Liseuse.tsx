@@ -50,6 +50,16 @@ export function Liseuse({ textes, children, epingle }: { textes: TexteLiseuse[];
     requestAnimationFrame(() => declencheur.current?.focus());
   }, [garder]);
 
+  // Un lien venu d'une autre page (« …#lire-emilien-0 ») ouvre directement ce texte.
+  useEffect(() => {
+    const cle = decodeURIComponent(window.location.hash.replace(/^#lire-/, ""));
+    if (!window.location.hash.startsWith("#lire-") || !textes.some((t) => t.cle === cle)) return;
+    const image = requestAnimationFrame(() => setOuvert(cle));
+    return () => cancelAnimationFrame(image);
+    // Une seule fois, à l'arrivée sur la page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useLayoutEffect(() => {
     if (ouvert && zone.current) zone.current.scrollTop = positions.current.get(ouvert) ?? 0;
   }, [ouvert]);

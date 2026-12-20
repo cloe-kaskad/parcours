@@ -13,6 +13,7 @@
 - [x] Vanessa 8 : le son s'arrête net vers 1 h 10, en pleine phrase ; Cloé n'a pas d'autre enregistrement. Le passage sur Jérémy est bien dans le transcript (39 min 25 à 1 h 02 environ)
 - [x] Vue « comme elle » : « Tout le carnet » ouvre le carnet complet de la cliente, en lecture seule (lien aussi sur la fiche, « Tout son carnet »)
 - [x] « Copier le dossier pour Claude » introuvable depuis la fiche pendant les pratiques : lien ajouté dans la carte de l’étape 4, vers la préparation de la séance suivante
+- [x] Fiche : la ligne « Retour d’Émilien » se déplie (phrase clé ou début, et « Lire le retour en entier » qui ouvre la lecture sur la page séance)
 - [ ] Podcast « Rester soi même selon Paul Ricœur » : Déborah dit l'avoir noté « terminé », rien en base (cause non prouvée) ; à faire recliquer par Déborah
 - [x] Suivi d'une ressource : un choix non enregistré affiche maintenant un message (avant, il se perdait sans rien dire)
 - [x] Vanessa 8 : mettre au propre les souvenirs de Cloé sur la fin non enregistrée (10 à 12 min)
